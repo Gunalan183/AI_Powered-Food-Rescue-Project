@@ -15,6 +15,7 @@ import { Card } from '../../components/common/Card'
 import { StatCard } from '../../components/common/StatCard'
 import { StatusBadge } from '../../components/common/StatusBadge'
 import { matchingApi, ngoApi, pickupApi, type NgoAvailableDonation, type NgoStats, type PickupTask } from '../../services/api'
+import { formatDate } from '../../utils/donationStatus'
 import { taskStatusLabel } from '../../utils/taskStatus'
 import { openGoogleMaps } from '../../utils/googleMaps'
 import { ngoNav } from '../../routes/nav'
@@ -67,39 +68,86 @@ export function NgoDashboardPage() {
               title="Available Donations"
               action={<Link to="/ngo/requests" className="text-xs font-semibold text-primary hover:underline">View Requests</Link>}
             >
-              <ul className="space-y-3">
-                {available.slice(0, 5).map((a) => {
-                  const d = a.donation
-                  const query = d.mapsLink || (d.location?.coordinates ? `${d.location.coordinates[0]},${d.location.coordinates[1]}` : '') || d.pickupAddress
-                  return (
-                    <li key={d._id} className="flex items-center justify-between rounded-xl border border-slate-100 p-3">
-                      <div className="min-w-0">
-                        <p className="text-sm font-semibold text-text">{d.foodName}</p>
-                        <p className="text-xs text-text-secondary">
-                          {d.quantity} {d.unit} · {d.foodCategory}
-                          {a.distanceKm != null ? ` · ~${a.distanceKm} km` : ''}
-                        </p>
-                      </div>
-                      <div className="flex shrink-0 items-center gap-2">
-                        <span className="rounded-full bg-light-green px-2 py-0.5 text-[11px] font-bold text-primary">{a.matchScore}%</span>
+              {available.length === 0 ? (
+                <p className="text-sm text-text-secondary">
+                  No unmatched donations fit your requirements right now — new ones appear here automatically.
+                </p>
+              ) : (
+                <ul className="max-h-[36rem] space-y-3 overflow-y-auto pr-1">
+                  {available.map((a) => {
+                    const d = a.donation
+                    const query = d.mapsLink || (d.location?.coordinates ? `${d.location.coordinates[0]},${d.location.coordinates[1]}` : '') || d.pickupAddress
+                    return (
+                      <li key={d._id} className="rounded-xl border border-slate-100 p-3">
+                        <div className="flex gap-3">
+                          {d.image && (
+                            <img src={d.image} alt={d.foodName} className="h-16 w-16 shrink-0 rounded-lg object-cover" />
+                          )}
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="min-w-0">
+                                <p className="text-sm font-semibold text-text">{d.foodName}</p>
+                                <p className="text-xs text-text-secondary">
+                                  Donor: {d.donorId?.name ?? 'Anonymous'} · Listed {formatDate(d.createdAt)}
+                                </p>
+                              </div>
+                              <div className="flex shrink-0 items-center gap-2">
+                                <span className="rounded-full bg-light-green px-2 py-0.5 text-[11px] font-bold text-primary">{a.matchScore}% match</span>
+                                {a.distanceKm != null && (
+                                  <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-text-secondary">~{a.distanceKm} km</span>
+                                )}
+                              </div>
+                            </div>
+                            <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                              {d.urgencyLevel && (
+                                <span className="rounded-full bg-orange-100 px-2 py-0.5 text-[10px] font-bold text-orange-700">
+                                  {d.urgencyLevel} urgency
+                                </span>
+                              )}
+                              {d.freshnessScore != null && (
+                                <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-text-secondary">
+                                  Freshness {d.freshnessScore}%
+                                </span>
+                              )}
+                              <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-text-secondary">
+                                {d.foodType === 'vegetarian' ? 'Vegetarian' : 'Non-Vegetarian'}
+                              </span>
+                            </div>
+                            <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1.5 sm:grid-cols-3">
+                              {[
+                                ['Category', d.foodCategory],
+                                ['Quantity', `${d.quantity} ${d.unit}`],
+                                ['Prepared', `${formatDate(d.preparationDate)} ${d.preparationTime}`],
+                                ['Storage', d.storageCondition],
+                                ['Pickup', d.pickupAddress],
+                                ['Handling', d.safeHandlingStatus ? d.safeHandlingStatus.replace(/_/g, ' ') : '—'],
+                              ].map(([k, v]) => (
+                                <div key={k} className="min-w-0">
+                                  <p className="text-[10px] font-bold uppercase tracking-wide text-text-secondary">{k}</p>
+                                  <p className="truncate text-xs font-semibold text-text">{v || '—'}</p>
+                                </div>
+                              ))}
+                            </div>
+                            {d.description && (
+                              <p className="mt-1.5 line-clamp-2 text-xs text-text-secondary">{d.description}</p>
+                            )}
+                          </div>
+                        </div>
                         {query && (
-                          <button
-                            onClick={() => openGoogleMaps(query)}
-                            className="rounded-full border border-primary px-2.5 py-1 text-[11px] font-semibold text-primary hover:bg-light-green"
-                          >
-                            Maps
-                          </button>
+                          <div className="mt-2 flex justify-end">
+                            <button
+                              onClick={() => openGoogleMaps(query)}
+                              className="rounded-full border border-primary px-2.5 py-1 text-[11px] font-semibold text-primary hover:bg-light-green"
+                            >
+                              Maps
+                            </button>
+                          </div>
                         )}
-                      </div>
-                    </li>
-                  )
-                })}
-                {available.length === 0 && (
-                  <p className="text-sm text-text-secondary">
-                    No unmatched donations fit your requirements right now — new ones appear here automatically.
-                  </p>
-                )}
-              </ul>
+                      </li>
+                    )
+                  })}
+                </ul>
+              )}
             </Card>
 
             <Card title="Our Impact — Weekly Distribution (kg)">

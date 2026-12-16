@@ -7,10 +7,21 @@ import { pickupApi, type AvailableTask, type PickupTask } from '../../services/a
 import { GoogleMapsPanel } from '../../components/maps/GoogleMapsPanel'
 import { coordsQuery, openGoogleMaps } from '../../utils/googleMaps'
 import { emitLocationUpdate } from '../../services/socket'
-import { nextTaskStatus, taskStatusLabel, TASK_FLOW } from '../../utils/taskStatus'
+import { taskStatusLabel, TASK_FLOW } from '../../utils/taskStatus'
 import { volunteerNav } from '../../routes/nav'
 
 const ACTIVE: string[] = TASK_FLOW.filter((s) => s !== 'completed')
+
+// Volunteer-facing milestone actions. The backend accepts any forward jump in
+// TASK_FLOW, so each button can skip intermediate granular statuses.
+const MILESTONES: Record<string, { label: string; status: string }> = {
+  accepted: { label: 'Pickup Completed', status: 'food_collected' },
+  going_to_pickup: { label: 'Pickup Completed', status: 'food_collected' },
+  arrived_at_pickup: { label: 'Pickup Completed', status: 'food_collected' },
+  food_collected: { label: 'Reached NGO Location', status: 'delivered' },
+  going_to_ngo: { label: 'Reached NGO Location', status: 'delivered' },
+  delivered: { label: 'Delivery Complete', status: 'completed' },
+}
 
 export function MyTasksPage() {
   const [tasks, setTasks] = useState<PickupTask[]>([])
@@ -103,7 +114,7 @@ export function MyTasksPage() {
 
   const renderTask = (t: PickupTask) => {
     const d = t.donationId
-    const next = nextTaskStatus(t.assignmentStatus)
+    const milestone = MILESTONES[t.assignmentStatus]
     const canReject = ['assigned', 'accepted'].includes(t.assignmentStatus)
     return (
       <li key={t._id} className="rounded-xl border border-slate-100 p-4">
@@ -190,14 +201,14 @@ export function MyTasksPage() {
               </button>
             </>
           )}
-          {next && !['assigned', 'accepted'].includes(t.assignmentStatus) && (
+          {milestone && (
             <button
-              onClick={() => act(t._id, next)}
+              onClick={() => act(t._id, milestone.status)}
               disabled={busy === t._id}
               className="flex items-center gap-1 rounded-full bg-primary px-3 py-1.5 text-xs font-semibold text-white hover:bg-secondary disabled:opacity-60"
             >
               {busy === t._id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Truck className="h-3.5 w-3.5" />}
-              {taskStatusLabel(next)}
+              {milestone.label}
             </button>
           )}
           {canReject && t.assignmentStatus === 'accepted' && (

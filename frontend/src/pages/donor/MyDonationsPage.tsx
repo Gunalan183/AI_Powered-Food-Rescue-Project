@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Boxes, CheckCircle2, Clock, Eye, Gift, Loader2, RefreshCw, X } from 'lucide-react'
+import { Boxes, Building2, CheckCircle2, Clock, Eye, Gift, Loader2, RefreshCw, X } from 'lucide-react'
 import { DashboardLayout } from '../../components/layout/DashboardLayout'
 import { Card } from '../../components/common/Card'
 import { StatCard } from '../../components/common/StatCard'
@@ -63,17 +63,27 @@ export function MyDonationsPage() {
     donationApi.getAssessment(selected._id).then(setAssessment).catch(() => setAssessment(null))
   }, [selected?._id])
 
-  const findNGOs = async () => {
-    if (!selected) return
+  const loadMatches = async (donationId: string) => {
     setMatchesLoading(true)
     try {
-      const res = await matchingApi.suggestNGOs(selected._id)
+      const res = await matchingApi.suggestNGOs(donationId)
       setMatches(res.matches)
     } catch {
       alert('Could not load NGO matches')
     } finally {
       setMatchesLoading(false)
     }
+  }
+
+  const findNGOs = async () => {
+    if (!selected) return
+    await loadMatches(selected._id)
+  }
+
+  const findNGOsFor = (d: Donation) => {
+    setSelected(d)
+    setMatches(null)
+    void loadMatches(d._id)
   }
 
   const confirmMatch = async (ngoId: string) => {
@@ -196,12 +206,22 @@ export function MyDonationsPage() {
                     <td className="py-3 pr-4 text-text-secondary">{formatDate(d.preparationDate)}</td>
                     <td className="py-3 pr-4"><StatusBadge status={donationStatusLabel(d.status)} /></td>
                     <td className="py-3">
-                      <button
-                        onClick={() => setSelected(d)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-primary hover:bg-light-green"
-                      >
-                        <Eye className="h-3.5 w-3.5" /> View
-                      </button>
+                      <div className="flex items-center gap-2">
+                        {d.status === 'available' && (
+                          <button
+                            onClick={() => findNGOsFor(d)}
+                            className="inline-flex items-center gap-1 rounded-lg bg-primary px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-secondary"
+                          >
+                            <Building2 className="h-3.5 w-3.5" /> Find NGO
+                          </button>
+                        )}
+                        <button
+                          onClick={() => setSelected(d)}
+                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-primary hover:bg-light-green"
+                        >
+                          <Eye className="h-3.5 w-3.5" /> View
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
