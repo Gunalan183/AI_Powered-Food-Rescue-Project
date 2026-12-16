@@ -106,10 +106,10 @@ export const activities: Activity[] = [
 ]
 
 export const categoryData = [
-  { name: 'Vegetables', value: 40, color: '#16a34a' },
-  { name: 'Fruits', value: 30, color: '#2384f5' },
-  { name: 'Cooked Food', value: 20, color: '#9747e8' },
-  { name: 'Others', value: 10, color: '#f59e0b' },
+  { name: 'Vegetables', value: 40, color: '#267a4c' },
+  { name: 'Fruits', value: 30, color: '#68a7e8' },
+  { name: 'Cooked Food', value: 20, color: '#a88be5' },
+  { name: 'Others', value: 10, color: '#f5a83b' },
 ]
 
 export const weeklyDistribution = [

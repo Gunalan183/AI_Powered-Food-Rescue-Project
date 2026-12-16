@@ -22,7 +22,7 @@ import {
   type ForecastSummary,
 } from '../../services/api'
 
-const COLORS = ['#008f4c', '#2384f5', '#9747e8', '#f59e0b', '#ef4444', '#06b6d4', '#ec4899', '#84cc16']
+const COLORS = ['#145638', '#68a7e8', '#a88be5', '#f5a83b', '#ec735a', '#267a4c', '#9bc53d', '#86b356']
 
 function sumAll(preds: { foodCategory: string; predictedDemand?: number; predictedSurplus?: number }[] | undefined, field: 'predictedDemand' | 'predictedSurplus') {
   return (preds ?? [])
@@ -156,11 +156,11 @@ export function AdminAnalyticsPage() {
               <div className="h-64">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={summary?.history.daily ?? []} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                    <XAxis dataKey="date" tick={{ fontSize: 10, fill: '#64748b' }} axisLine={false} tickLine={false} />
-                    <YAxis tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} />
-                    <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid #e2e8f0', fontSize: '12px' }} cursor={{ fill: '#f1f5f9' }} />
-                    <Bar dataKey="quantity" name="kg-equivalent" fill="#008f4c" radius={[4, 4, 0, 0]} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#e4d9be" vertical={false} />
+                    <XAxis dataKey="date" tick={{ fontSize: 10, fill: '#718071' }} axisLine={false} tickLine={false} />
+                    <YAxis tick={{ fontSize: 11, fill: '#718071' }} axisLine={false} tickLine={false} />
+                    <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid #e4d9be', fontSize: '12px' }} cursor={{ fill: '#f5efdf' }} />
+                    <Bar dataKey="quantity" name="kg-equivalent" fill="#145638" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -187,13 +187,13 @@ export function AdminAnalyticsPage() {
                 <div className="h-64">
                   <ResponsiveContainer width="100%" height="100%">
                     <LineChart data={forecastSeries} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                      <XAxis dataKey="day" tick={{ fontSize: 10, fill: '#64748b' }} axisLine={false} tickLine={false} />
-                      <YAxis tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} />
-                      <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid #e2e8f0', fontSize: '12px' }} />
+                      <CartesianGrid strokeDasharray="3 3" stroke="#e4d9be" vertical={false} />
+                      <XAxis dataKey="day" tick={{ fontSize: 10, fill: '#718071' }} axisLine={false} tickLine={false} />
+                      <YAxis tick={{ fontSize: 11, fill: '#718071' }} axisLine={false} tickLine={false} />
+                      <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid #e4d9be', fontSize: '12px' }} />
                       <Legend wrapperStyle={{ fontSize: '11px' }} />
-                      <Line type="monotone" dataKey="demand" name="Demand" stroke="#008f4c" strokeWidth={2} dot={{ r: 3 }} />
-                      <Line type="monotone" dataKey="surplus" name="Surplus" stroke="#2384f5" strokeWidth={2} strokeDasharray="5 4" dot={{ r: 3 }} />
+                      <Line type="monotone" dataKey="demand" name="Demand" stroke="#145638" strokeWidth={2} dot={{ r: 3 }} />
+                      <Line type="monotone" dataKey="surplus" name="Surplus" stroke="#68a7e8" strokeWidth={2} strokeDasharray="5 4" dot={{ r: 3 }} />
                     </LineChart>
                   </ResponsiveContainer>
                 </div>
@@ -213,10 +213,10 @@ export function AdminAnalyticsPage() {
               <div className="h-56">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={categoryData} layout="vertical" margin={{ top: 4, right: 16, left: 8, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" horizontal={false} />
-                    <XAxis type="number" tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} />
-                    <YAxis type="category" dataKey="category" tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} width={110} />
-                    <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid #e2e8f0', fontSize: '12px' }} cursor={{ fill: '#f1f5f9' }} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#e4d9be" horizontal={false} />
+                    <XAxis type="number" tick={{ fontSize: 11, fill: '#718071' }} axisLine={false} tickLine={false} />
+                    <YAxis type="category" dataKey="category" tick={{ fontSize: 11, fill: '#718071' }} axisLine={false} tickLine={false} width={110} />
+                    <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid #e4d9be', fontSize: '12px' }} cursor={{ fill: '#f5efdf' }} />
                     <Bar dataKey="quantity" name="kg-equivalent" radius={[0, 6, 6, 0]}>
                       {categoryData.map((_, i) => (
                         <Cell key={i} fill={COLORS[i % COLORS.length]} />

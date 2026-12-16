@@ -1,22 +1,54 @@
 @import "tailwindcss";
 
 @theme {
-  --color-primary: #008f4c;
-  --color-primary-dark: #004d38;
-  --color-secondary: #15803d;
-  --color-accent-green: #16a34a;
-  --color-light-green: #e8f8e9;
-  --color-background: #f4f7fc;
-  --color-surface: #ffffff;
-  --color-text: #10251d;
-  --color-text-secondary: #64748b;
-  --color-blue: #2384f5;
-  --color-purple: #9747e8;
-  --color-orange: #f59e0b;
-  --color-warning: #f59e0b;
-  --color-danger: #dc2626;
-  --color-sidebar: #004d38;
-  --color-sidebar-active: #008f4c;
+  /* FoodRescue warm design system */
+  --color-primary: #145638;
+  --color-primary-dark: #064b35;
+  --color-secondary: #267a4c;
+  --color-accent-green: #267a4c;
+  --color-light-green: #f5efdf;
+  --color-lime: #b9ed58;
+  --color-cream: #efe5ce;
+  --color-card: #fffcf5;
+  --color-beige: #f5efdf;
+  --color-line: #e4d9be;
+  --color-line-dark: #d8cba6;
+  --color-background: #efe5ce;
+  --color-surface: #fffcf5;
+  --color-text: #172d22;
+  --color-text-secondary: #718071;
+  --color-blue: #68a7e8;
+  --color-purple: #a88be5;
+  --color-orange: #f5a83b;
+  --color-warning: #f5a83b;
+  --color-danger: #e0654a;
+  --color-sidebar: #064b35;
+  --color-sidebar-active: #b9ed58;
+
+  /* Warm remaps of the default scales so existing slate/green utilities
+     pick up the cream & forest palette automatically. */
+  --color-slate-50: #faf6ec;
+  --color-slate-100: #f0e8d4;
+  --color-slate-200: #e0d4b8;
+  --color-slate-300: #c9b995;
+  --color-slate-400: #a89a7c;
+  --color-slate-500: #8a7d63;
+  --color-slate-600: #6e6350;
+
+  --color-green-50: #f1f7e4;
+  --color-green-100: #e2efd0;
+  --color-green-200: #cde3b0;
+  --color-green-300: #aecd7e;
+  --color-green-400: #86b356;
+  --color-green-500: #267a4c;
+  --color-green-600: #1d5c3a;
+  --color-green-700: #145638;
+  --color-green-800: #0f4229;
+  --color-green-900: #0a2f1d;
+
+  --color-blue-100: #e3effa;
+  --color-purple-100: #ede7f8;
+  --color-orange-100: #fceedc;
 }
 
 body {
@@ -25,4 +57,3 @@ body {
   color: var(--color-text);
   font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
-

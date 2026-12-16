@@ -82,7 +82,7 @@ export function DonorDashboardPage() {
               </Link>
               <Link
                 to="/about"
-                className="rounded-full border border-primary px-5 py-2.5 text-sm font-semibold text-primary hover:bg-white"
+                className="rounded-full border border-primary px-5 py-2.5 text-sm font-semibold text-primary hover:bg-card"
               >
                 Learn More
               </Link>
@@ -200,7 +200,7 @@ export function DonorDashboardPage() {
           </ul>
         </Card>
 
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-lime-200 via-green-200 to-emerald-200 p-5">
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-lime via-green-200 to-green-200 p-5">
           <div className="relative z-10">
             <h3 className="text-lg font-extrabold text-text">Small Act... Big Impact!</h3>
             <p className="mt-1 text-sm text-text-secondary">

@@ -15,7 +15,7 @@ export function PublicNavbar() {
   const [open, setOpen] = useState(false)
   const { user } = useAuth()
   return (
-    <header className="sticky top-0 z-50 border-b border-slate-100 bg-white/90 backdrop-blur">
+    <header className="sticky top-0 z-50 border-b border-slate-100 bg-card/90 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 lg:px-8">
         <Link to="/" className="flex items-center gap-2">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary">
@@ -74,7 +74,7 @@ export function PublicNavbar() {
       </div>
 
       {open && (
-        <nav className="border-t border-slate-100 bg-white px-4 py-4 md:hidden">
+        <nav className="border-t border-line bg-card px-4 py-4 md:hidden">
           {links.map((l) => (
             <NavLink
               key={l.to}

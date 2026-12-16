@@ -45,7 +45,7 @@ import {
   type AdminStats,
 } from '../../services/api'
 
-const PIE_COLORS = ['#008f4c', '#2384f5', '#9747e8', '#f59e0b', '#ef4444', '#06b6d4', '#ec4899', '#84cc16']
+const PIE_COLORS = ['#145638', '#68a7e8', '#a88be5', '#f5a83b', '#ec735a', '#267a4c', '#9bc53d', '#86b356']
 
 const adminModules = [
   { to: '/admin/users', label: 'User Management', icon: Users },
@@ -148,14 +148,14 @@ export function AdminDashboardPage() {
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={analytics?.monthlyDonations ?? []} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} />
-                <YAxis yAxisId="left" tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} />
-                <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} />
-                <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid #e2e8f0', fontSize: '12px' }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#e4d9be" vertical={false} />
+                <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#718071' }} axisLine={false} tickLine={false} />
+                <YAxis yAxisId="left" tick={{ fontSize: 11, fill: '#718071' }} axisLine={false} tickLine={false} />
+                <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 11, fill: '#718071' }} axisLine={false} tickLine={false} />
+                <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid #e4d9be', fontSize: '12px' }} />
                 <Legend wrapperStyle={{ fontSize: '11px' }} />
-                <Line yAxisId="left" type="monotone" dataKey="donations" name="Donations" stroke="#008f4c" strokeWidth={2.5} dot={{ r: 3 }} />
-                <Line yAxisId="right" type="monotone" dataKey="kg" name="kg rescued" stroke="#2384f5" strokeWidth={2} strokeDasharray="6 4" dot={{ r: 3 }} />
+                <Line yAxisId="left" type="monotone" dataKey="donations" name="Donations" stroke="#145638" strokeWidth={2.5} dot={{ r: 3 }} />
+                <Line yAxisId="right" type="monotone" dataKey="kg" name="kg rescued" stroke="#68a7e8" strokeWidth={2} strokeDasharray="6 4" dot={{ r: 3 }} />
               </LineChart>
             </ResponsiveContainer>
           </div>
@@ -178,7 +178,7 @@ export function AdminDashboardPage() {
                     <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />
                   ))}
                 </Pie>
-                <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid #e2e8f0', fontSize: '12px' }} />
+                <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid #e4d9be', fontSize: '12px' }} />
                 <Legend wrapperStyle={{ fontSize: '11px' }} />
               </PieChart>
             </ResponsiveContainer>
@@ -195,11 +195,11 @@ export function AdminDashboardPage() {
             <div className="h-56">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={analytics?.categoryDistribution ?? []} layout="vertical" margin={{ top: 4, right: 16, left: 8, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" horizontal={false} />
-                  <XAxis type="number" tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} />
-                  <YAxis type="category" dataKey="category" tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} width={100} />
-                  <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid #e2e8f0', fontSize: '12px' }} cursor={{ fill: '#f1f5f9' }} />
-                  <Bar dataKey="donations" name="Donations" radius={[0, 6, 6, 0]} fill="#008f4c" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e4d9be" horizontal={false} />
+                  <XAxis type="number" tick={{ fontSize: 11, fill: '#718071' }} axisLine={false} tickLine={false} />
+                  <YAxis type="category" dataKey="category" tick={{ fontSize: 11, fill: '#718071' }} axisLine={false} tickLine={false} width={100} />
+                  <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid #e4d9be', fontSize: '12px' }} cursor={{ fill: '#f5efdf' }} />
+                  <Bar dataKey="donations" name="Donations" radius={[0, 6, 6, 0]} fill="#145638" />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -213,11 +213,11 @@ export function AdminDashboardPage() {
             <div className="h-56">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={analytics?.ngoPerformance ?? []} layout="vertical" margin={{ top: 4, right: 16, left: 8, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" horizontal={false} />
-                  <XAxis type="number" tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} allowDecimals={false} />
-                  <YAxis type="category" dataKey="name" tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} width={90} />
-                  <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid #e2e8f0', fontSize: '12px' }} cursor={{ fill: '#f1f5f9' }} />
-                  <Bar dataKey="acceptedRequests" name="Accepted" radius={[0, 6, 6, 0]} fill="#9747e8" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e4d9be" horizontal={false} />
+                  <XAxis type="number" tick={{ fontSize: 11, fill: '#718071' }} axisLine={false} tickLine={false} allowDecimals={false} />
+                  <YAxis type="category" dataKey="name" tick={{ fontSize: 11, fill: '#718071' }} axisLine={false} tickLine={false} width={90} />
+                  <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid #e4d9be', fontSize: '12px' }} cursor={{ fill: '#f5efdf' }} />
+                  <Bar dataKey="acceptedRequests" name="Accepted" radius={[0, 6, 6, 0]} fill="#a88be5" />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -257,14 +257,14 @@ export function AdminDashboardPage() {
                 }))}
                 margin={{ top: 8, right: 8, left: -18, bottom: 0 }}
               >
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} />
-                <YAxis yAxisId="left" tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} allowDecimals={false} />
-                <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} />
-                <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid #e2e8f0', fontSize: '12px' }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#e4d9be" vertical={false} />
+                <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#718071' }} axisLine={false} tickLine={false} />
+                <YAxis yAxisId="left" tick={{ fontSize: 11, fill: '#718071' }} axisLine={false} tickLine={false} allowDecimals={false} />
+                <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 11, fill: '#718071' }} axisLine={false} tickLine={false} />
+                <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid #e4d9be', fontSize: '12px' }} />
                 <Legend wrapperStyle={{ fontSize: '11px' }} />
-                <Line yAxisId="left" type="monotone" dataKey="acceptedRequests" name="Accepted requests" stroke="#9747e8" strokeWidth={2.5} dot={{ r: 3 }} />
-                <Line yAxisId="right" type="monotone" dataKey="surplusKg" name="Surplus kg" stroke="#f59e0b" strokeWidth={2} strokeDasharray="6 4" dot={{ r: 3 }} />
+                <Line yAxisId="left" type="monotone" dataKey="acceptedRequests" name="Accepted requests" stroke="#a88be5" strokeWidth={2.5} dot={{ r: 3 }} />
+                <Line yAxisId="right" type="monotone" dataKey="surplusKg" name="Surplus kg" stroke="#f5a83b" strokeWidth={2} strokeDasharray="6 4" dot={{ r: 3 }} />
               </LineChart>
             </ResponsiveContainer>
           </div>

@@ -75,9 +75,9 @@ export function LandingPage() {
         </div>
         <div className="relative">
           <div className="absolute -inset-4 rounded-3xl bg-gradient-to-br from-light-green to-blue-50" />
-          <div className="relative flex h-80 items-center justify-center overflow-hidden rounded-3xl bg-gradient-to-br from-green-100 to-emerald-50 md:h-96">
+          <div className="relative flex h-80 items-center justify-center overflow-hidden rounded-3xl bg-gradient-to-br from-green-100 to-green-50 md:h-96">
             <div className="text-center">
-              <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-white shadow-lg">
+              <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-card shadow-lg">
                 <ChefHat className="h-12 w-12 text-primary" />
               </div>
               <p className="mt-4 text-sm font-medium text-text-secondary">
@@ -106,7 +106,7 @@ export function LandingPage() {
         </p>
         <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map((s, i) => (
-            <div key={s.title} className="rounded-2xl border border-slate-100 bg-white p-6 text-center shadow-sm">
+            <div key={s.title} className="rounded-xl border border-line bg-card p-6 text-center shadow-sm">
               <div className="relative mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-light-green">
                 <s.icon className="h-7 w-7 text-primary" />
                 <span className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full bg-primary text-xs font-bold text-white">
@@ -121,7 +121,7 @@ export function LandingPage() {
       </section>
 
       {/* Features */}
-      <section className="bg-white py-16">
+      <section className="bg-card py-16">
         <div className="mx-auto max-w-7xl px-4 lg:px-8">
           <h2 className="text-center text-3xl font-bold text-text">Platform Features</h2>
           <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -143,7 +143,7 @@ export function LandingPage() {
         <h2 className="text-center text-2xl font-bold text-text">Partner NGOs</h2>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
           {partners.map((p) => (
-            <span key={p} className="rounded-full border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-text-secondary shadow-sm">
+            <span key={p} className="rounded-full border border-slate-200 bg-card px-5 py-2.5 text-sm font-semibold text-text-secondary shadow-sm">
               {p}
             </span>
           ))}
@@ -151,7 +151,7 @@ export function LandingPage() {
       </section>
 
       {/* Testimonials */}
-      <section className="bg-white py-16">
+      <section className="bg-card py-16">
         <div className="mx-auto max-w-7xl px-4 lg:px-8">
           <h2 className="text-center text-3xl font-bold text-text">What Our Community Says</h2>
           <div className="mt-10 grid gap-6 md:grid-cols-3">
@@ -178,7 +178,7 @@ export function LandingPage() {
           </p>
           <Link
             to="/register"
-            className="mt-6 inline-flex items-center gap-2 rounded-full bg-white px-7 py-3 text-sm font-bold text-primary shadow-lg hover:bg-light-green"
+            className="mt-6 inline-flex items-center gap-2 rounded-full bg-lime px-7 py-3 text-sm font-bold text-text shadow-lg hover:brightness-95"
           >
             Get Started <ArrowRight className="h-4 w-4" />
           </Link>

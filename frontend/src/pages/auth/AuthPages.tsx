@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { ArrowLeft, Leaf, Mail, Lock, User } from 'lucide-react'
+import { ArrowLeft, Bike, Building2, Check, Gift, Leaf, Mail, Lock, User } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { roleHome, useAuth } from '../../context/AuthContext'
 import { authApi } from '../../services/api'
@@ -11,7 +11,7 @@ function AuthShell({ title, subtitle, children }: { title: string; subtitle: str
         <Link to="/" className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-text-secondary hover:text-primary">
           <ArrowLeft className="h-4 w-4" /> Back to home
         </Link>
-        <div className="rounded-3xl border border-slate-100 bg-white p-8 shadow-sm">
+        <div className="rounded-3xl border border-slate-100 bg-card p-8 shadow-sm">
           <div className="mb-6 flex flex-col items-center text-center">
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary">
               <Leaf className="h-6 w-6 text-white" />
@@ -99,9 +99,31 @@ export function LoginPage() {
   )
 }
 
+const ROLES = [
+  {
+    value: 'donor' as const,
+    label: 'Donor',
+    desc: 'Donate surplus food and track where it goes',
+    icon: Gift,
+  },
+  {
+    value: 'ngo' as const,
+    label: 'NGO',
+    desc: 'Receive donations and coordinate distributions',
+    icon: Building2,
+  },
+  {
+    value: 'volunteer' as const,
+    label: 'Volunteer',
+    desc: 'Pick up and deliver food to NGOs near you',
+    icon: Bike,
+  },
+]
+
 export function RegisterPage() {
   const { register } = useAuth()
   const navigate = useNavigate()
+  const [step, setStep] = useState<1 | 2>(1)
   const [role, setRole] = useState<'donor' | 'ngo' | 'volunteer'>('donor')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -133,48 +155,122 @@ export function RegisterPage() {
   }
 
   return (
-    <AuthShell title="Create account" subtitle="Join the FoodRescue community">
-      <form onSubmit={onSubmit} className="space-y-4">
-        {error && <ErrorBox message={error} />}
-        <div className="grid grid-cols-3 gap-2">
-          {(['donor', 'ngo', 'volunteer'] as const).map((r) => (
-            <button
-              key={r}
-              type="button"
-              onClick={() => setRole(r)}
-              className={`rounded-xl border px-2 py-2 text-sm font-semibold capitalize ${
-                role === r ? 'border-primary bg-light-green text-primary' : 'border-slate-200 text-text-secondary'
+    <AuthShell
+      title="Create account"
+      subtitle={step === 1 ? 'Join the FoodRescue community' : `Register as ${role === 'ngo' ? 'NGO' : role}`}
+    >
+      {/* Step indicator */}
+      <div className="mb-5 flex items-center gap-2">
+        {[1, 2].map((s) => (
+          <div key={s} className="flex flex-1 items-center gap-2">
+            <span
+              className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
+                step >= s ? 'bg-primary text-white' : 'bg-slate-200 text-text-secondary'
               }`}
             >
-              {r === 'ngo' ? 'NGO' : r}
-            </button>
-          ))}
+              {s}
+            </span>
+            <span className={`text-xs font-semibold ${step >= s ? 'text-text' : 'text-text-secondary'}`}>
+              {s === 1 ? 'Role' : 'Details'}
+            </span>
+            {s === 1 && <span className="h-px flex-1 bg-slate-200" />}
+          </div>
+        ))}
+      </div>
+
+      {step === 1 ? (
+        <div className="space-y-4">
+          {error && <ErrorBox message={error} />}
+          <div className="grid grid-cols-1 gap-3">
+            {ROLES.map((r) => {
+              const selected = role === r.value
+              return (
+                <button
+                  key={r.value}
+                  type="button"
+                  onClick={() => setRole(r.value)}
+                  className={`flex items-center gap-3 rounded-xl border-2 p-3.5 text-left transition ${
+                    selected
+                      ? 'border-primary bg-light-green'
+                      : 'border-slate-200 hover:border-slate-300'
+                  }`}
+                >
+                  <div
+                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${
+                      selected ? 'bg-primary text-white' : 'bg-slate-100 text-text-secondary'
+                    }`}
+                  >
+                    <r.icon className="h-5 w-5" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-bold text-text">{r.label}</p>
+                    <p className="text-xs text-text-secondary">{r.desc}</p>
+                  </div>
+                  {selected && <Check className="h-5 w-5 shrink-0 text-primary" />}
+                </button>
+              )
+            })}
+          </div>
+          <button
+            type="button"
+            onClick={() => setStep(2)}
+            className="w-full rounded-full bg-primary py-2.5 text-sm font-semibold text-white hover:bg-secondary"
+          >
+            Continue
+          </button>
+          <p className="text-center text-xs text-text-secondary">
+            Already registered?{' '}
+            <Link to="/login" className="font-semibold text-primary">Login</Link>
+          </p>
         </div>
-        <Field icon={User} name="name" required placeholder="Full name" />
-        {role === 'ngo' && <Field icon={User} name="organizationName" required placeholder="Organization name" />}
-        <Field icon={Mail} name="email" type="email" required placeholder="Email address" />
-        <Field icon={Mail} name="phone" type="tel" placeholder="Phone (optional)" />
-        {role === 'volunteer' && (
-          <select name="vehicleType" className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-primary">
-            <option value="bike">Bike</option>
-            <option value="bicycle">Bicycle</option>
-            <option value="car">Car</option>
-            <option value="van">Van</option>
-            <option value="on-foot">On foot</option>
-          </select>
-        )}
-        <Field icon={Lock} name="password" type="password" required placeholder="Password (min 8 chars)" />
-        <button
-          disabled={loading}
-          className="w-full rounded-full bg-primary py-2.5 text-sm font-semibold text-white hover:bg-secondary disabled:opacity-60"
-        >
-          {loading ? 'Creating account...' : `Register as ${role === 'ngo' ? 'NGO' : role}`}
-        </button>
-        <p className="text-center text-xs text-text-secondary">
-          Already registered?{' '}
-          <Link to="/login" className="font-semibold text-primary">Login</Link>
-        </p>
-      </form>
+      ) : (
+        <form onSubmit={onSubmit} className="space-y-4">
+          {error && <ErrorBox message={error} />}
+          <div className="flex items-center justify-between rounded-xl bg-light-green px-3 py-2">
+            <p className="text-xs font-semibold text-primary">
+              Registering as <span className="uppercase">{role === 'ngo' ? 'NGO' : role}</span>
+            </p>
+            <button
+              type="button"
+              onClick={() => { setStep(1); setError('') }}
+              className="text-xs font-semibold text-primary hover:underline"
+            >
+              Change
+            </button>
+          </div>
+          <Field icon={User} name="name" required placeholder="Full name" />
+          {role === 'ngo' && <Field icon={User} name="organizationName" required placeholder="Organization name" />}
+          <Field icon={Mail} name="email" type="email" required placeholder="Email address" />
+          <Field icon={Mail} name="phone" type="tel" placeholder="Phone (optional)" />
+          {role === 'volunteer' && (
+            <select name="vehicleType" className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-primary">
+              <option value="bike">Bike</option>
+              <option value="bicycle">Bicycle</option>
+              <option value="car">Car</option>
+              <option value="van">Van</option>
+              <option value="on-foot">On foot</option>
+            </select>
+          )}
+          <Field icon={Lock} name="password" type="password" required placeholder="Password (min 8 chars)" />
+          <button
+            disabled={loading}
+            className="w-full rounded-full bg-primary py-2.5 text-sm font-semibold text-white hover:bg-secondary disabled:opacity-60"
+          >
+            {loading ? 'Creating account...' : `Register as ${role === 'ngo' ? 'NGO' : role}`}
+          </button>
+          <button
+            type="button"
+            onClick={() => { setStep(1); setError('') }}
+            className="w-full text-center text-xs font-semibold text-text-secondary hover:text-primary"
+          >
+            ← Back to role selection
+          </button>
+          <p className="text-center text-xs text-text-secondary">
+            Already registered?{' '}
+            <Link to="/login" className="font-semibold text-primary">Login</Link>
+          </p>
+        </form>
+      )}
     </AuthShell>
   )
 }

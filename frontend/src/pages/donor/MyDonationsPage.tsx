@@ -241,7 +241,7 @@ export function MyDonationsPage() {
 
       {selected && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={() => setSelected(null)}>
-          <div className={`max-h-[90vh] w-full overflow-y-auto rounded-2xl bg-white p-6 shadow-xl ${matches ? 'max-w-2xl' : 'max-w-lg'}`} onClick={(e) => e.stopPropagation()}>
+          <div className={`max-h-[90vh] w-full overflow-y-auto rounded-2xl bg-card p-6 shadow-xl ${matches ? 'max-w-2xl' : 'max-w-lg'}`} onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between">
               <div>
                 <h3 className="text-lg font-bold text-text">{selected.foodName}</h3>
@@ -342,7 +342,7 @@ export function MyDonationsPage() {
                       <li className="text-xs text-text-secondary">No eligible NGOs found right now.</li>
                     )}
                     {matches.map((m) => (
-                      <li key={m.ngo._id} className="flex items-center justify-between gap-3 rounded-xl bg-white p-3 shadow-sm">
+                      <li key={m.ngo._id} className="flex items-center justify-between gap-3 rounded-xl bg-card p-3 shadow-sm">
                         <div className="min-w-0">
                           <p className="truncate text-sm font-semibold text-text">{m.ngo.organizationName}</p>
                           <p className="text-xs text-text-secondary">

@@ -112,7 +112,7 @@ export function FeaturesPage() {
       </div>
       <div className="rounded-2xl bg-primary-dark p-8 text-center text-white">
         <h3 className="text-xl font-bold">Ready to make an impact?</h3>
-        <Link to="/register" className="mt-4 inline-block rounded-full bg-white px-6 py-2.5 text-sm font-bold text-primary-dark hover:bg-light-green">
+        <Link to="/register" className="mt-4 inline-block rounded-full bg-card px-6 py-2.5 text-sm font-bold text-primary-dark hover:bg-light-green">
           Create Free Account
         </Link>
       </div>

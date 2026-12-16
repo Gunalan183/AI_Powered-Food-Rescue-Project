@@ -25,14 +25,14 @@ export function Sidebar({ items, open, onClose }: SidebarProps) {
         />
       )}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-48 flex-col bg-gradient-to-b from-sidebar to-primary-dark px-3 py-5 transition-transform lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 flex w-48 flex-col bg-gradient-to-b from-sidebar to-primary px-3 py-5 transition-transform lg:translate-x-0 ${
           open ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
         <div className="mb-6 flex items-center justify-between px-2">
           <div className="flex items-center gap-2">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10">
-              <Leaf className="h-4 w-4 text-white" />
+              <Leaf className="h-4 w-4 text-lime" />
             </div>
             <span className="text-lg font-bold text-white">FoodRescue</span>
           </div>
@@ -54,7 +54,7 @@ export function Sidebar({ items, open, onClose }: SidebarProps) {
               className={({ isActive }) =>
                 `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
                   isActive
-                    ? 'bg-sidebar-active text-white'
+                    ? 'bg-sidebar-active font-bold text-text'
                     : 'text-white/70 hover:bg-white/10 hover:text-white'
                 }`
               }

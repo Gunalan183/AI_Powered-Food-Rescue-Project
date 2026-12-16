@@ -154,11 +154,11 @@ export function NgoDashboardPage() {
               <div className="h-60">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={stats?.weeklyDistribution ?? []} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                    <XAxis dataKey="day" tick={{ fontSize: 12, fill: '#64748b' }} axisLine={false} tickLine={false} />
-                    <YAxis tick={{ fontSize: 12, fill: '#64748b' }} axisLine={false} tickLine={false} />
-                    <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid #e2e8f0', fontSize: '12px' }} cursor={{ fill: '#f1f5f9' }} />
-                    <Bar dataKey="kg" name="kg received" fill="#008f4c" radius={[6, 6, 0, 0]} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#e4d9be" vertical={false} />
+                    <XAxis dataKey="day" tick={{ fontSize: 12, fill: '#718071' }} axisLine={false} tickLine={false} />
+                    <YAxis tick={{ fontSize: 12, fill: '#718071' }} axisLine={false} tickLine={false} />
+                    <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid #e4d9be', fontSize: '12px' }} cursor={{ fill: '#f5efdf' }} />
+                    <Bar dataKey="kg" name="kg received" fill="#145638" radius={[6, 6, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>

@@ -26,7 +26,7 @@ const colors: Record<string, string> = {
   assignment: 'bg-purple-100 text-purple-600',
   pickup: 'bg-orange-100 text-orange-600',
   delivery: 'bg-orange-100 text-orange-600',
-  completion: 'bg-emerald-100 text-emerald-600',
+  completion: 'bg-green-100 text-green-600',
   cancellation: 'bg-red-100 text-red-600',
   system: 'bg-slate-100 text-slate-600',
 }

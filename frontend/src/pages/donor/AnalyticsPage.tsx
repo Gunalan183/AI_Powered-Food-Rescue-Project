@@ -19,7 +19,7 @@ import { StatCard } from '../../components/common/StatCard'
 import { donationApi } from '../../services/api'
 import { donorNav } from '../../routes/nav'
 
-const COLORS = ['#16a34a', '#2384f5', '#008f4c', '#f59e0b', '#8b5cf6', '#ec4899', '#14b8a6', '#f97316']
+const COLORS = ['#267a4c', '#68a7e8', '#145638', '#f5a83b', '#a88be5', '#ec735a', '#9bc53d', '#86b356']
 
 export function AnalyticsPage() {
   const [stats, setStats] = useState<Awaited<ReturnType<typeof donationApi.getMyStats>> | null>(null)
@@ -53,13 +53,13 @@ export function AnalyticsPage() {
               <div className="h-64">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={stats?.monthlyDonations ?? []} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                    <XAxis dataKey="month" tick={{ fontSize: 12, fill: '#64748b' }} axisLine={false} tickLine={false} />
-                    <YAxis tick={{ fontSize: 12, fill: '#64748b' }} axisLine={false} tickLine={false} />
-                    <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid #e2e8f0', fontSize: '12px' }} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#e4d9be" vertical={false} />
+                    <XAxis dataKey="month" tick={{ fontSize: 12, fill: '#718071' }} axisLine={false} tickLine={false} />
+                    <YAxis tick={{ fontSize: 12, fill: '#718071' }} axisLine={false} tickLine={false} />
+                    <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid #e4d9be', fontSize: '12px' }} />
                     <Legend wrapperStyle={{ fontSize: '12px' }} />
-                    <Bar dataKey="donations" name="Donations" fill="#16a34a" radius={[6, 6, 0, 0]} />
-                    <Bar dataKey="kg" name="kg" fill="#2384f5" radius={[6, 6, 0, 0]} />
+                    <Bar dataKey="donations" name="Donations" fill="#267a4c" radius={[6, 6, 0, 0]} />
+                    <Bar dataKey="kg" name="kg" fill="#68a7e8" radius={[6, 6, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -85,7 +85,7 @@ export function AnalyticsPage() {
                           <Cell key={i} fill={COLORS[i % COLORS.length]} />
                         ))}
                       </Pie>
-                      <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid #e2e8f0', fontSize: '12px' }} />
+                      <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid #e4d9be', fontSize: '12px' }} />
                       <Legend wrapperStyle={{ fontSize: '12px' }} />
                     </PieChart>
                   </ResponsiveContainer>
@@ -98,11 +98,11 @@ export function AnalyticsPage() {
             <div className="h-56">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={stats?.weeklyDistribution ?? []} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                  <XAxis dataKey="day" tick={{ fontSize: 12, fill: '#64748b' }} axisLine={false} tickLine={false} />
-                  <YAxis tick={{ fontSize: 12, fill: '#64748b' }} axisLine={false} tickLine={false} />
-                  <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid #e2e8f0', fontSize: '12px' }} cursor={{ fill: '#f1f5f9' }} />
-                  <Bar dataKey="kg" name="Food donated" fill="#008f4c" radius={[6, 6, 0, 0]} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e4d9be" vertical={false} />
+                  <XAxis dataKey="day" tick={{ fontSize: 12, fill: '#718071' }} axisLine={false} tickLine={false} />
+                  <YAxis tick={{ fontSize: 12, fill: '#718071' }} axisLine={false} tickLine={false} />
+                  <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid #e4d9be', fontSize: '12px' }} cursor={{ fill: '#f5efdf' }} />
+                  <Bar dataKey="kg" name="Food donated" fill="#145638" radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

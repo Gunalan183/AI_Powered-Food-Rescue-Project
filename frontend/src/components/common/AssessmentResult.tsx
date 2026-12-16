@@ -19,7 +19,7 @@ export function AssessmentResult({ assessment }: { assessment: FoodAssessment })
 
   return (
     <div className="flex items-start gap-4">
-      <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-green-100 to-emerald-50">
+      <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-green-100 to-green-50">
         <Icon className="h-9 w-9 text-primary" />
       </div>
       <div className="min-w-0 flex-1">

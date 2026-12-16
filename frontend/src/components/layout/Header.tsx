@@ -41,7 +41,7 @@ export function Header({ title, subtitle, onMenuClick }: HeaderProps) {
   }
 
   return (
-    <header className="sticky top-0 z-20 flex items-center gap-4 border-b border-slate-200 bg-white/80 px-4 py-3 backdrop-blur lg:px-6">
+    <header className="sticky top-0 z-20 flex items-center gap-4 border-b border-line bg-card/80 px-4 py-3 backdrop-blur lg:px-6">
       <button
         className="rounded-lg p-2 text-text-secondary hover:bg-slate-100 lg:hidden"
         onClick={onMenuClick}
@@ -60,7 +60,7 @@ export function Header({ title, subtitle, onMenuClick }: HeaderProps) {
         <input
           type="text"
           placeholder="Search donations, NGOs..."
-          className="w-full rounded-full border border-slate-200 bg-slate-50 py-2 pl-9 pr-4 text-sm outline-none focus:border-primary focus:bg-white"
+          className="w-full rounded-full border border-slate-200 bg-slate-50 py-2 pl-9 pr-4 text-sm outline-none focus:border-primary focus:bg-card"
         />
       </div>
 
@@ -78,7 +78,7 @@ export function Header({ title, subtitle, onMenuClick }: HeaderProps) {
           )}
         </button>
         {notifOpen && (
-          <div className="absolute right-0 mt-2 w-80 rounded-xl border border-slate-200 bg-white shadow-lg">
+          <div className="absolute right-0 mt-2 w-80 rounded-xl border border-slate-200 bg-card shadow-lg">
             <p className="border-b border-slate-100 px-4 py-3 text-sm font-semibold">
               Notifications
             </p>
@@ -112,7 +112,7 @@ export function Header({ title, subtitle, onMenuClick }: HeaderProps) {
           <ChevronDown className="h-4 w-4 text-text-secondary" />
         </button>
         {profileOpen && (
-          <div className="absolute right-0 mt-2 w-44 rounded-xl border border-slate-200 bg-white py-1 shadow-lg">
+          <div className="absolute right-0 mt-2 w-44 rounded-xl border border-slate-200 bg-card py-1 shadow-lg">
             <button className="flex w-full items-center gap-2 px-4 py-2 text-sm hover:bg-slate-50">
               <User className="h-4 w-4" /> Profile
             </button>

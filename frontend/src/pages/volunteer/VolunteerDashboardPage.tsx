@@ -72,7 +72,7 @@ export function VolunteerDashboardPage() {
             <Card title="Your Next Task">
               {nextTask ? (
                 <div className="flex items-start gap-4">
-                  <div className="flex h-20 w-20 items-center justify-center rounded-xl bg-gradient-to-br from-green-100 to-emerald-50">
+                  <div className="flex h-20 w-20 items-center justify-center rounded-xl bg-gradient-to-br from-green-100 to-green-50">
                     <Package className="h-9 w-9 text-primary" />
                   </div>
                   <div className="flex-1">
