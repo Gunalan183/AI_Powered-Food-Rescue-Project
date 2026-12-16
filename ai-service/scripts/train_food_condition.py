@@ -29,7 +29,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from preprocessing import CLASS_NAMES, IMG_SIZE, preprocess  # noqa: E402
 
 DATASET_DIR = Path(os.getenv('FOOD_DATASET_DIR', '../datasets/food-condition'))
-MODEL_OUT = Path(os.getenv('FOOD_CONDITION_MODEL_PATH', 'models/food_condition_model'))
+MODEL_OUT = Path(os.getenv('FOOD_CONDITION_MODEL_PATH', 'models/food_condition_model.keras'))
 MIN_PER_CLASS = 20
 IMG_EXTS = {'.jpg', '.jpeg', '.png', '.webp', '.bmp'}
 

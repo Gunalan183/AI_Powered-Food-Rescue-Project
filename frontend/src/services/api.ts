@@ -270,6 +270,12 @@ export interface PickupTask {
   estimatedDistance?: number
   estimatedDuration?: number
   assignmentStatus: string
+  deliveryProof?: {
+    otp?: string
+    verified?: boolean
+    verifiedAt?: string
+    photoUrl?: string
+  }
   routeCoordinates?: number[][]
   routeInfo?: { source?: 'osrm' | 'fallback' | 'none'; straightLineKm?: number; roadDistanceKm?: number; durationMin?: number }
   volunteerLocation?: { type: string; coordinates: number[] }
@@ -283,6 +289,9 @@ export interface VolunteerMatch {
   volunteer: {
     _id: string
     userId: string
+    name?: string
+    email?: string
+    phone?: string
     vehicleType: string
     availabilityStatus: string
   }
@@ -306,6 +315,15 @@ export const pickupApi = {
   },
   updateStatus: async (id: string, status: string) => {
     const { data } = await apiClient.post(`/api/v1/pickups/${id}/status`, { status })
+    return data.data.task as PickupTask
+  },
+  verifyDelivery: async (id: string, payload: { otp?: string; photo?: File | null }) => {
+    const form = new FormData()
+    if (payload.otp) form.append('otp', payload.otp)
+    if (payload.photo) form.append('image', payload.photo)
+    const { data } = await apiClient.post(`/api/v1/pickups/${id}/verify-delivery`, form, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    })
     return data.data.task as PickupTask
   },
   listAvailable: async () => {
@@ -475,7 +493,7 @@ export interface NgoStats {
   receivedItemsThisMonth: number
   activePickups: number
   availableMatches: number
-  weeklyDistribution: { day: string; kg: number }[]
+  weeklyDistribution: { day: string; units: Record<string, number> }[]
 }
 
 export interface DirectoryNgo {

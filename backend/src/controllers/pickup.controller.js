@@ -1,3 +1,4 @@
+import crypto from 'node:crypto'
 import { PickupAssignment } from '../models/PickupAssignment.js'
 import { FoodDonation } from '../models/FoodDonation.js'
 import { DonationRequest } from '../models/DonationRequest.js'
@@ -11,6 +12,7 @@ import { findMatchingVolunteers, estimateTrip, ACTIVE_TASK_STATUSES } from '../s
 import { getTrip } from '../services/routingService.js'
 import { emitNotification } from '../socket.js'
 import { coordsOf } from '../utils/geo.js'
+import { saveImage } from '../utils/imageStorage.js'
 
 const TASK_ORDER = [
   'assigned',
@@ -19,6 +21,7 @@ const TASK_ORDER = [
   'arrived_at_pickup',
   'food_collected',
   'going_to_ngo',
+  'awaiting_proof',
   'delivered',
   'completed',
 ]
@@ -205,6 +208,14 @@ export const listTasks = asyncHandler(async (req, res) => {
     }
   }
 
+  // The delivery OTP is only shown to the receiver side (donor/NGO/admin) —
+  // the volunteer must obtain it from them to complete proof of delivery.
+  if (req.user.role === 'volunteer') {
+    for (const t of items) {
+      if (t.deliveryProof?.otp) t.deliveryProof.otp = undefined
+    }
+  }
+
   res.json({ success: true, data: items, pagination: { page, limit, total } })
 })
 
@@ -318,6 +329,12 @@ export const updateTaskStatus = asyncHandler(async (req, res) => {
   if (TERMINAL_STATUSES.includes(task.assignmentStatus)) {
     throw new ApiError(409, `Task already ${task.assignmentStatus}`)
   }
+  if (status === 'delivered') {
+    throw new ApiError(409, 'Delivery requires proof of handover — use the verify-delivery endpoint')
+  }
+  if (status === 'completed' && task.assignmentStatus !== 'delivered') {
+    throw new ApiError(409, 'Delivery must be verified before the task can be completed')
+  }
 
   const previousStatus = task.assignmentStatus
   const currentIdx = TASK_ORDER.indexOf(task.assignmentStatus)
@@ -329,7 +346,23 @@ export const updateTaskStatus = asyncHandler(async (req, res) => {
   task.assignmentStatus = status
   if (status === 'delivered') task.deliveryTime = new Date()
   if (status === 'food_collected') task.pickupTime = new Date()
+  if (status === 'awaiting_proof') {
+    task.deliveryProof = {
+      otp: crypto.randomInt(100000, 1000000).toString(),
+      verified: false,
+    }
+  }
   await task.save()
+
+  if (status === 'awaiting_proof') {
+    const [d, ngoDoc] = await Promise.all([
+      FoodDonation.findById(task.donationId).select('donorId foodName').lean(),
+      NGO.findById(task.ngoId).select('userId organizationName').lean(),
+    ])
+    const msg = `${d?.foodName ?? 'Donation'} reached ${ngoDoc?.organizationName ?? 'the NGO'}. Delivery OTP: ${task.deliveryProof.otp} — share it with the volunteer to confirm handover.`
+    await notify(d?.donorId, 'system', 'Delivery awaiting proof', msg, task._id)
+    await notify(ngoDoc?.userId, 'system', 'Delivery awaiting proof', msg, task._id)
+  }
 
   const [donation, volunteerDoc] = await Promise.all([
     FoodDonation.findById(task.donationId),
@@ -454,4 +487,64 @@ export const reassignTask = asyncHandler(async (req, res) => {
     volunteerId,
   })
   res.status(201).json({ success: true, message: 'Volunteer reassigned', data: { assignment } })
+})
+
+/**
+ * Proof of delivery: the volunteer (or receiver/admin) confirms handover with
+ * the 6-digit OTP shown to the donor/NGO, or by uploading a handover photo.
+ * Moves the task awaiting_proof -> delivered.
+ */
+export const verifyDelivery = asyncHandler(async (req, res) => {
+  const task = await PickupAssignment.findById(req.params.id)
+  if (!task) throw new ApiError(404, 'Task not found')
+  if (task.assignmentStatus !== 'awaiting_proof') {
+    throw new ApiError(409, `Task is not awaiting delivery proof (status: ${task.assignmentStatus})`)
+  }
+
+  const [donation, ngo] = await Promise.all([
+    FoodDonation.findById(task.donationId),
+    NGO.findById(task.ngoId),
+  ])
+
+  const isVolunteer = task.volunteerId?.toString() === req.user._id.toString()
+  const isDonor = donation?.donorId?.toString() === req.user._id.toString()
+  const isNgoUser = ngo?.userId?.toString() === req.user._id.toString()
+  if (!isVolunteer && !isDonor && !isNgoUser && req.user.role !== 'admin') {
+    throw new ApiError(403, 'Only the volunteer, donor, NGO, or admin can verify delivery')
+  }
+
+  const { otp } = req.body ?? {}
+  const hasPhoto = !!req.file
+  const expectedOtp = task.deliveryProof?.otp
+  const otpOk = expectedOtp && otp && String(otp) === String(expectedOtp)
+  if (!otpOk && !hasPhoto) {
+    throw new ApiError(400, expectedOtp ? 'Invalid or missing delivery OTP' : 'Provide the delivery OTP or a handover photo')
+  }
+
+  const saved = req.file ? await saveImage(req.file) : null
+
+  task.assignmentStatus = 'delivered'
+  task.deliveryTime = new Date()
+  task.deliveryProof = {
+    ...(task.deliveryProof?.toObject?.() ?? task.deliveryProof ?? {}),
+    verified: true,
+    verifiedAt: new Date(),
+    verifiedBy: req.user._id,
+    photoUrl: saved?.url ?? task.deliveryProof?.photoUrl,
+  }
+  await task.save()
+
+  if (donation && !['delivered', 'completed'].includes(donation.status)) {
+    donation.status = 'delivered'
+    await donation.save()
+  }
+
+  const msg = `${donation?.foodName ?? 'Donation'} has been delivered${ngo?.organizationName ? ` to ${ngo.organizationName}` : ''}.`
+  await notify(donation?.donorId, 'completion', 'Food delivered', msg, task._id)
+  await notify(ngo?.userId, 'completion', 'Food delivered', msg, task._id)
+  await logActivity(req.user._id, 'pickup.delivery_verified', task._id, {
+    method: otpOk ? 'otp' : 'photo',
+  })
+
+  res.json({ success: true, data: { task } })
 })

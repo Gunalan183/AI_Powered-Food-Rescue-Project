@@ -11,7 +11,7 @@ import { pickupApi, type AvailableTask, type PickupTask } from '../../services/a
 import { taskStatusLabel } from '../../utils/taskStatus'
 import { volunteerNav } from '../../routes/nav'
 
-const ACTIVE_STATUSES = ['assigned', 'accepted', 'going_to_pickup', 'arrived_at_pickup', 'food_collected', 'going_to_ngo']
+const ACTIVE_STATUSES = ['assigned', 'accepted', 'going_to_pickup', 'arrived_at_pickup', 'food_collected', 'going_to_ngo', 'awaiting_proof']
 
 export function VolunteerDashboardPage() {
   const [tasks, setTasks] = useState<PickupTask[]>([])

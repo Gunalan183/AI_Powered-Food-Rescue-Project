@@ -41,7 +41,7 @@ export function NgoDashboardPage() {
   }, [])
 
   const activePickups = pickups.filter((t) =>
-    ['assigned', 'accepted', 'going_to_pickup', 'arrived_at_pickup', 'food_collected', 'going_to_ngo', 'delivered'].includes(t.assignmentStatus),
+    ['assigned', 'accepted', 'going_to_pickup', 'arrived_at_pickup', 'food_collected', 'going_to_ngo', 'awaiting_proof', 'delivered'].includes(t.assignmentStatus),
   )
   const receivedLabel =
     stats && stats.receivedKgThisMonth > 0
@@ -150,21 +150,46 @@ export function NgoDashboardPage() {
               )}
             </Card>
 
-            <Card title="Our Impact — Weekly Distribution (kg)">
-              <div className="h-60">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={stats?.weeklyDistribution ?? []} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e4d9be" vertical={false} />
-                    <XAxis dataKey="day" tick={{ fontSize: 12, fill: '#718071' }} axisLine={false} tickLine={false} />
-                    <YAxis tick={{ fontSize: 12, fill: '#718071' }} axisLine={false} tickLine={false} />
-                    <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid #e4d9be', fontSize: '12px' }} cursor={{ fill: '#f5efdf' }} />
-                    <Bar dataKey="kg" name="kg received" fill="#145638" radius={[6, 6, 0, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
+            <Card title="Our Impact — Weekly Distribution">
+              {(() => {
+                const days = stats?.weeklyDistribution ?? []
+                const units = Array.from(new Set(days.flatMap((d) => Object.keys(d.units ?? {}))))
+                const UNIT_COLORS = ['#145638', '#267a4c', '#f5a83b', '#68a7e8', '#a88be5', '#ec735a', '#9bc53d', '#86b356']
+                const chartData = days.map((d) => ({ day: d.day, ...d.units }))
+                return (
+                  <>
+                    <div className="h-60">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <BarChart data={chartData} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
+                          <CartesianGrid strokeDasharray="3 3" stroke="#e4d9be" vertical={false} />
+                          <XAxis dataKey="day" tick={{ fontSize: 12, fill: '#718071' }} axisLine={false} tickLine={false} />
+                          <YAxis tick={{ fontSize: 12, fill: '#718071' }} axisLine={false} tickLine={false} />
+                          <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid #e4d9be', fontSize: '12px' }} cursor={{ fill: '#f5efdf' }} />
+                          {units.map((u, i) => (
+                            <Bar key={u} dataKey={u} name={u} stackId="units" fill={UNIT_COLORS[i % UNIT_COLORS.length]} radius={i === units.length - 1 ? [6, 6, 0, 0] : [0, 0, 0, 0]} />
+                          ))}
+                        </BarChart>
+                      </ResponsiveContainer>
+                    </div>
+                    {units.length > 0 && (
+                      <div className="mt-2 flex flex-wrap gap-3">
+                        {units.map((u, i) => (
+                          <span key={u} className="flex items-center gap-1.5 text-[11px] font-semibold text-text-secondary">
+                            <span className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: UNIT_COLORS[i % UNIT_COLORS.length] }} />
+                            {u}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </>
+                )
+              })()}
               <div className="mt-3 grid grid-cols-2 gap-3">
                 <div className="rounded-xl bg-slate-50 p-3 text-center">
-                  <p className="text-lg font-bold text-text">{stats?.receivedKgThisMonth ?? 0} kg</p>
+                  <p className="text-lg font-bold text-text">
+                    {stats?.receivedKgThisMonth ?? 0} kg
+                    {(stats?.receivedItemsThisMonth ?? 0) > 0 && ` · ${stats?.receivedItemsThisMonth} items`}
+                  </p>
                   <p className="text-[11px] text-text-secondary">Total Food Received (this month)</p>
                 </div>
                 <div className="rounded-xl bg-slate-50 p-3 text-center">

@@ -115,25 +115,29 @@ export const getMyStats = asyncHandler(async (req, res) => {
   }
   receivedKgThisMonth = Math.round(receivedKgThisMonth * 100) / 100
 
-  // Last 7 days (oldest → today) of accepted-request quantities in kg.
+  // Last 7 days (oldest → today) of accepted-request quantities, grouped by
+  // the donation's own unit (kg, pieces, boxes, ...) so nothing is dropped.
+  const localKey = (dt) => {
+    const d = new Date(dt)
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+  }
   const days = []
   for (let i = 6; i >= 0; i--) {
     const day = new Date()
     day.setHours(0, 0, 0, 0)
     day.setDate(day.getDate() - i)
-    days.push({ date: day.toISOString().slice(0, 10), label: day.toLocaleDateString('en-US', { weekday: 'short' }), kg: 0 })
+    days.push({ date: localKey(day), label: day.toLocaleDateString('en-US', { weekday: 'short' }), units: {} })
   }
   const dayIndex = new Map(days.map((d, i) => [d.date, i]))
   for (const r of acceptedRequests) {
     const d = r.donationId
     const when = r.respondedAt ?? r.createdAt
     if (!d || !when) continue
-    const kg = toKg(d.quantity, d.unit)
-    if (kg == null) continue
-    const idx = dayIndex.get(new Date(when).toISOString().slice(0, 10))
-    if (idx != null) days[idx].kg += kg
+    const idx = dayIndex.get(localKey(when))
+    if (idx == null) continue
+    const unit = String(d.unit || 'items')
+    days[idx].units[unit] = Math.round(((days[idx].units[unit] ?? 0) + (Number(d.quantity) || 0)) * 100) / 100
   }
-  for (const d of days) d.kg = Math.round(d.kg * 100) / 100
 
   res.json({
     success: true,
@@ -144,7 +148,7 @@ export const getMyStats = asyncHandler(async (req, res) => {
       receivedItemsThisMonth,
       activePickups,
       availableMatches: available.length,
-      weeklyDistribution: days.map(({ label, kg }) => ({ day: label, kg })),
+      weeklyDistribution: days.map(({ label, units }) => ({ day: label, units })),
     },
   })
 })

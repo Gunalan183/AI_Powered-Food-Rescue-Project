@@ -18,8 +18,8 @@ const MILESTONES: Record<string, { label: string; status: string }> = {
   accepted: { label: 'Pickup Completed', status: 'food_collected' },
   going_to_pickup: { label: 'Pickup Completed', status: 'food_collected' },
   arrived_at_pickup: { label: 'Pickup Completed', status: 'food_collected' },
-  food_collected: { label: 'Reached NGO Location', status: 'delivered' },
-  going_to_ngo: { label: 'Reached NGO Location', status: 'delivered' },
+  food_collected: { label: 'Reached NGO Location', status: 'awaiting_proof' },
+  going_to_ngo: { label: 'Reached NGO Location', status: 'awaiting_proof' },
   delivered: { label: 'Delivery Complete', status: 'completed' },
 }
 
@@ -29,6 +29,8 @@ export function MyTasksPage() {
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState<string | null>(null)
   const [claimBusy, setClaimBusy] = useState<string | null>(null)
+  const [proofOtp, setProofOtp] = useState<Record<string, string>>({})
+  const [proofPhoto, setProofPhoto] = useState<Record<string, File | null>>({})
   const [sharingTask, setSharingTask] = useState<string | null>(null)
   const [shareError, setShareError] = useState('')
   const watchRef = useRef<number | null>(null)
@@ -90,6 +92,22 @@ export function MyTasksPage() {
     } catch (err: unknown) {
       const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message
       alert(msg ?? 'Update failed')
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  const verifyDelivery = async (id: string) => {
+    setBusy(id)
+    try {
+      await pickupApi.verifyDelivery(id, {
+        otp: proofOtp[id] || undefined,
+        photo: proofPhoto[id] || null,
+      })
+      await load()
+    } catch (err: unknown) {
+      const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message
+      alert(msg ?? 'Verification failed')
     } finally {
       setBusy(null)
     }
@@ -169,10 +187,10 @@ export function MyTasksPage() {
           </div>
         )}
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          {['accepted', 'going_to_pickup', 'arrived_at_pickup', 'food_collected', 'going_to_ngo'].includes(t.assignmentStatus) && (
+          {['accepted', 'going_to_pickup', 'arrived_at_pickup', 'food_collected', 'going_to_ngo', 'awaiting_proof'].includes(t.assignmentStatus) && (
             <button
               onClick={() => toggleShareLocation(t._id)}
-              className={`flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold ${
+              className={`flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold ${
                 sharingTask === t._id
                   ? 'bg-red-100 text-red-600 hover:bg-red-50'
                   : 'border border-primary text-primary hover:bg-light-green'
@@ -187,15 +205,15 @@ export function MyTasksPage() {
               <button
                 onClick={() => act(t._id, 'accepted')}
                 disabled={busy === t._id}
-                className="flex items-center gap-1 rounded-full bg-primary px-3 py-1.5 text-xs font-semibold text-white hover:bg-secondary disabled:opacity-60"
+                className="flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-secondary disabled:opacity-60"
               >
-                {busy === t._id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
+                {busy === t._id ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
                 Accept
               </button>
               <button
                 onClick={() => act(t._id, 'rejected')}
                 disabled={busy === t._id}
-                className="flex items-center gap-1 rounded-full border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 disabled:opacity-60"
+                className="flex items-center gap-2 rounded-full border border-red-200 px-5 py-2.5 text-sm font-semibold text-red-600 hover:bg-red-50 disabled:opacity-60"
               >
                 <XCircle className="h-3.5 w-3.5" /> Decline
               </button>
@@ -205,17 +223,49 @@ export function MyTasksPage() {
             <button
               onClick={() => act(t._id, milestone.status)}
               disabled={busy === t._id}
-              className="flex items-center gap-1 rounded-full bg-primary px-3 py-1.5 text-xs font-semibold text-white hover:bg-secondary disabled:opacity-60"
+              className="flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-secondary disabled:opacity-60"
             >
-              {busy === t._id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Truck className="h-3.5 w-3.5" />}
+              {busy === t._id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Truck className="h-3.5 w-3.5" />}
               {milestone.label}
             </button>
+          )}
+          {t.assignmentStatus === 'awaiting_proof' && (
+            <div className="mt-3 w-full rounded-xl border border-amber-200 bg-amber-50 p-3">
+              <p className="text-xs font-bold text-amber-800">Delivery Proof Required</p>
+              <p className="mt-0.5 text-[11px] text-amber-700">
+                Ask the recipient (donor/NGO) for the 6-digit OTP, or upload a handover photo.
+              </p>
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <input
+                  inputMode="numeric"
+                  maxLength={6}
+                  placeholder="6-digit OTP"
+                  value={proofOtp[t._id] ?? ''}
+                  onChange={(e) => setProofOtp((s) => ({ ...s, [t._id]: e.target.value.replace(/\D/g, '') }))}
+                  className="w-32 rounded-lg border border-slate-200 bg-card px-3 py-1.5 text-sm outline-none focus:border-primary"
+                />
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => setProofPhoto((s) => ({ ...s, [t._id]: e.target.files?.[0] ?? null }))}
+                  className="max-w-40 text-xs text-text-secondary file:mr-2 file:rounded-full file:border-0 file:bg-light-green file:px-3 file:py-1 file:text-xs file:font-semibold file:text-primary"
+                />
+                <button
+                  onClick={() => verifyDelivery(t._id)}
+                  disabled={busy === t._id || (!proofOtp[t._id] && !proofPhoto[t._id])}
+                  className="flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-secondary disabled:opacity-60"
+                >
+                  {busy === t._id ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
+                  Confirm Delivery
+                </button>
+              </div>
+            </div>
           )}
           {canReject && t.assignmentStatus === 'accepted' && (
             <button
               onClick={() => act(t._id, 'rejected')}
               disabled={busy === t._id}
-              className="rounded-full border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 disabled:opacity-60"
+              className="rounded-full border border-red-200 px-5 py-2.5 text-sm font-semibold text-red-600 hover:bg-red-50 disabled:opacity-60"
             >
               Decline
             </button>
@@ -272,7 +322,7 @@ export function MyTasksPage() {
                             {pickupQuery && (
                               <button
                                 onClick={() => openGoogleMaps(pickupQuery)}
-                                className="rounded-full border border-primary px-2.5 py-1 text-[11px] font-semibold text-primary hover:bg-light-green"
+                                className="rounded-full border border-primary px-4 py-2 text-xs font-semibold text-primary hover:bg-light-green"
                               >
                                 Pickup on Maps
                               </button>
@@ -280,7 +330,7 @@ export function MyTasksPage() {
                             {dropQuery && (
                               <button
                                 onClick={() => openGoogleMaps(dropQuery)}
-                                className="rounded-full border border-blue-300 px-2.5 py-1 text-[11px] font-semibold text-blue-600 hover:bg-blue-50"
+                                className="rounded-full border border-blue-300 px-4 py-2 text-xs font-semibold text-blue-600 hover:bg-blue-50"
                               >
                                 Drop on Maps
                               </button>
@@ -291,9 +341,9 @@ export function MyTasksPage() {
                           onClick={() => claim(t._id)}
                           disabled={claimBusy === t._id || active.length > 0}
                           title={active.length > 0 ? 'Finish your current task first' : undefined}
-                          className="flex shrink-0 items-center gap-1 self-start rounded-full bg-primary px-3 py-1.5 text-xs font-semibold text-white hover:bg-secondary disabled:opacity-50"
+                          className="flex shrink-0 items-center gap-1 self-start rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-secondary disabled:opacity-50"
                         >
-                          {claimBusy === t._id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Truck className="h-3.5 w-3.5" />}
+                          {claimBusy === t._id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Truck className="h-3.5 w-3.5" />}
                           Claim Task
                         </button>
                       </div>

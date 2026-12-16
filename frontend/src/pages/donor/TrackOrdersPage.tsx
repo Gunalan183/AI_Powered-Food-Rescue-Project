@@ -46,7 +46,7 @@ export function TrackOrdersPage() {
   }, [token])
 
   const activeTask = tasks.find((t) =>
-    ['assigned', 'accepted', 'going_to_pickup', 'arrived_at_pickup', 'food_collected', 'going_to_ngo'].includes(
+    ['assigned', 'accepted', 'going_to_pickup', 'arrived_at_pickup', 'food_collected', 'going_to_ngo', 'awaiting_proof'].includes(
       t.assignmentStatus,
     ),
   )
@@ -94,6 +94,17 @@ export function TrackOrdersPage() {
                     <p className="text-xs text-text-secondary">
                       Est. {activeTask.estimatedDistance} km straight-line · ~{activeTask.estimatedDuration} min
                     </p>
+                  )}
+                  {activeTask.assignmentStatus === 'awaiting_proof' && activeTask.deliveryProof?.otp && (
+                    <div className="rounded-xl border border-amber-200 bg-amber-50 p-3">
+                      <p className="text-xs font-bold text-amber-800">Delivery OTP</p>
+                      <p className="mt-1 font-mono text-2xl font-extrabold tracking-[0.3em] text-text">
+                        {activeTask.deliveryProof.otp}
+                      </p>
+                      <p className="mt-1 text-[11px] text-amber-700">
+                        Share this code with the volunteer to confirm the handover.
+                      </p>
+                    </div>
                   )}
                 </div>
               ) : (

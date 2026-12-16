@@ -128,8 +128,13 @@ export function RequestPickupPage() {
                         {suggestions[d.donationId].map((m) => (
                           <li key={m.volunteer._id} className="flex items-center justify-between gap-3 rounded-xl bg-slate-50 p-3">
                             <div className="min-w-0">
-                              <p className="text-sm font-semibold text-text capitalize">
-                                {m.volunteer.vehicleType} volunteer
+                              <p className="text-sm font-semibold text-text">
+                                {m.volunteer.name ?? `${m.volunteer.vehicleType} volunteer`}
+                              </p>
+                              <p className="text-xs text-text-secondary">
+                                {m.volunteer.vehicleType} · {m.volunteer.availabilityStatus}
+                                {m.volunteer.phone ? ` · ${m.volunteer.phone}` : ''}
+                                {m.volunteer.email ? ` · ${m.volunteer.email}` : ''}
                               </p>
                               <p className="text-xs text-text-secondary">
                                 {m.distanceKm != null ? `${m.distanceKm} km away (straight-line) · ` : ''}
@@ -188,6 +193,11 @@ export function RequestPickupPage() {
                         <p className="text-xs text-text-secondary">
                           {t.volunteerId?.name ?? 'Unassigned'} · {t.pickupAddress ?? ''}
                         </p>
+                        {t.assignmentStatus === 'awaiting_proof' && t.deliveryProof?.otp && (
+                          <p className="mt-1 text-xs font-semibold text-amber-700">
+                            Delivery OTP: <span className="font-mono tracking-widest">{t.deliveryProof.otp}</span> — share with the volunteer
+                          </p>
+                        )}
                       </div>
                       <div className="flex shrink-0 items-center gap-2">
                         <Truck className="h-4 w-4 text-text-secondary" />

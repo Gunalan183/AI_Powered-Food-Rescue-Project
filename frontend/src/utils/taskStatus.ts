@@ -5,6 +5,7 @@ export const TASK_FLOW = [
   'arrived_at_pickup',
   'food_collected',
   'going_to_ngo',
+  'awaiting_proof',
   'delivered',
   'completed',
 ] as const
@@ -17,6 +18,7 @@ export const TASK_STATUS_LABELS: Record<string, string> = {
   arrived_at_pickup: 'Arrived at Pickup',
   food_collected: 'Food Collected',
   going_to_ngo: 'Going to NGO',
+  awaiting_proof: 'Awaiting Proof',
   delivered: 'Delivered',
   completed: 'Completed',
   cancelled: 'Cancelled',

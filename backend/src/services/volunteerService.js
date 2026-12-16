@@ -1,5 +1,6 @@
 import { Volunteer } from '../models/Volunteer.js'
 import { PickupAssignment } from '../models/PickupAssignment.js'
+import { User } from '../models/User.js'
 import { haversineKm, coordsOf } from '../utils/geo.js'
 
 const weight = (key, fallback) => {
@@ -22,6 +23,7 @@ export const ACTIVE_TASK_STATUSES = [
   'arrived_at_pickup',
   'food_collected',
   'going_to_ngo',
+  'awaiting_proof',
   'delivered',
 ]
 
@@ -64,6 +66,14 @@ export const findMatchingVolunteers = async (donation, { limit = 10 } = {}) => {
     availabilityStatus: 'available',
   }).lean()
 
+  // Attach the volunteer's user profile (name/email/phone) for display.
+  const userDocs = volunteers.length
+    ? await User.find({ _id: { $in: volunteers.map((v) => v.userId) } })
+        .select('name email phone')
+        .lean()
+    : []
+  const userById = new Map(userDocs.map((u) => [u._id.toString(), u]))
+
   // Exclude volunteers that already hold an active task.
   const busy = await PickupAssignment.find({
     assignmentStatus: { $in: ACTIVE_TASK_STATUSES },
@@ -87,10 +97,14 @@ export const findMatchingVolunteers = async (donation, { limit = 10 } = {}) => {
       100 * Object.values(breakdown).reduce((sum, f) => sum + f.score * f.weight, 0) / wTotal,
     )
 
+    const u = userById.get(vol.userId.toString())
     matches.push({
       volunteer: {
         _id: vol._id,
         userId: vol.userId,
+        name: u?.name,
+        email: u?.email,
+        phone: u?.phone,
         vehicleType: vol.vehicleType,
         availabilityStatus: vol.availabilityStatus,
         currentLocation: vol.currentLocation,
