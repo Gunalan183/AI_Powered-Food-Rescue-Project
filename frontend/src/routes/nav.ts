@@ -48,6 +48,7 @@ export const volunteerNav: NavItem[] = [
   { label: 'Dashboard', to: '/volunteer', icon: LayoutDashboard },
   { label: 'My Tasks', to: '/volunteer/tasks', icon: ClipboardList },
   { label: 'My Routes', to: '/volunteer/routes', icon: MapPin },
+  { label: 'History', to: '/volunteer/history', icon: History },
   { label: 'Profile', to: '/volunteer/profile', icon: User },
   { label: 'Notifications', to: '/volunteer/notifications', icon: Bell, badge: 1 },
   { label: 'Logout', to: '/login', icon: LogOut },

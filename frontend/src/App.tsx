@@ -18,6 +18,7 @@ import { DonationRequestsPage } from './pages/ngo/DonationRequestsPage'
 import { NgoHistoryPage } from './pages/ngo/NgoHistoryPage'
 import { RequestPickupPage } from './pages/ngo/RequestPickupPage'
 import { MyTasksPage } from './pages/volunteer/MyTasksPage'
+import { VolunteerHistoryPage } from './pages/volunteer/VolunteerHistoryPage'
 import { VolunteerDashboardPage } from './pages/volunteer/VolunteerDashboardPage'
 import { AdminDashboardPage } from './pages/admin/AdminDashboardPage'
 import { AdminAnalyticsPage } from './pages/admin/AdminAnalyticsPage'
@@ -100,6 +101,7 @@ function App() {
           {/* Volunteer */}
           <Route path="/volunteer" element={volunteer(<VolunteerDashboardPage />)} />
           <Route path="/volunteer/tasks" element={volunteer(<MyTasksPage />)} />
+          <Route path="/volunteer/history" element={volunteer(<VolunteerHistoryPage />)} />
           <Route path="/volunteer/routes" element={volunteer(<VolunteerRoutesPage />)} />
           <Route path="/volunteer/profile" element={volunteer(<VolunteerProfilePage />)} />
           <Route path="/volunteer/notifications" element={volunteer(<VolunteerNotifications />)} />

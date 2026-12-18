@@ -68,9 +68,9 @@ export function GoogleMapsPanel({
       {dest?.query && wps.length > 0 && (
         <button
           onClick={openRoute}
-          className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-secondary"
+          className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-primary to-secondary px-5 py-3 text-sm font-extrabold text-white shadow-md shadow-primary/25 transition hover:brightness-110"
         >
-          <Navigation className="h-4 w-4" />
+          <Navigation className="h-4.5 w-4.5" />
           Navigate: Current Location → {dest.label}
           {wps.length > 0 && ` (via ${wps.map((w) => w.label).join(', ')})`}
         </button>
@@ -78,9 +78,9 @@ export function GoogleMapsPanel({
       {dest?.query && wps.length === 0 && (
         <button
           onClick={() => openGoogleMapsDir(dest.query!)}
-          className="mt-3 flex w-full items-center justify-center gap-2 rounded-full border border-primary px-4 py-2.5 text-sm font-semibold text-primary hover:bg-light-green"
+          className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-primary bg-light-green/60 px-5 py-3 text-sm font-extrabold text-primary transition hover:bg-light-green"
         >
-          <ExternalLink className="h-4 w-4" />
+          <ExternalLink className="h-4.5 w-4.5" />
           Navigate from Current Location
         </button>
       )}

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { CheckCircle2, Loader2, MapPin, Truck, XCircle } from 'lucide-react'
+import { ArrowRight, Bike, CheckCircle2, Loader2, MapPin, Navigation, Package, Share2, Truck, XCircle } from 'lucide-react'
 import { DashboardLayout } from '../../components/layout/DashboardLayout'
 import { Card } from '../../components/common/Card'
 import { StatusBadge } from '../../components/common/StatusBadge'
@@ -127,36 +127,77 @@ export function MyTasksPage() {
   }
 
   const active = tasks.filter((t) => ACTIVE.includes(t.assignmentStatus))
-  const done = tasks.filter((t) => !ACTIVE.includes(t.assignmentStatus))
   const firstActiveId = active[0]?._id
 
   const renderTask = (t: PickupTask) => {
     const d = t.donationId
     const milestone = MILESTONES[t.assignmentStatus]
     const canReject = ['assigned', 'accepted'].includes(t.assignmentStatus)
+    const isActiveCard = t._id === firstActiveId || ACTIVE.includes(t.assignmentStatus)
     return (
-      <li key={t._id} className="rounded-xl border border-slate-100 p-4">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-          <div className="min-w-0">
-            <p className="text-sm font-semibold text-text">
-              {d?.foodName ?? 'Pickup task'}{' '}
-              <span className="font-normal text-text-secondary">
-                {d ? `· ${d.quantity} ${d.unit}` : ''}
-              </span>
-            </p>
-            <p className="mt-0.5 text-xs text-text-secondary">
-              From: {t.pickupAddress ?? d?.pickupAddress ?? '—'}
-            </p>
-            <p className="text-xs text-text-secondary">
-              To: {t.deliveryAddress ?? t.ngoId?.organizationName ?? '—'}
-            </p>
-            <p className="mt-1 text-[11px] text-slate-400">
-              {t.estimatedDistance != null ? `~${t.estimatedDistance} km (straight-line) · ` : ''}
-              {t.estimatedDuration != null ? `~${t.estimatedDuration} min` : ''}
-            </p>
+      <li
+        key={t._id}
+        className={`rounded-2xl border p-4 shadow-sm transition sm:p-5 ${
+          t._id === firstActiveId
+            ? 'border-primary/40 bg-green-50/60'
+            : isActiveCard
+              ? 'border-line bg-card'
+              : 'border-line bg-background opacity-90'
+        }`}
+      >
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div className="flex items-start gap-3.5">
+            <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${t._id === firstActiveId ? 'bg-primary' : 'bg-light-green'}`}>
+              <Package className={`h-6 w-6 ${t._id === firstActiveId ? 'text-white' : 'text-primary'}`} />
+            </div>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="text-base font-extrabold text-text">
+                  {d?.foodName ?? 'Pickup task'}{' '}
+                  <span className="font-semibold text-text-secondary">
+                    {d ? `· ${d.quantity} ${d.unit}` : ''}
+                  </span>
+                </p>
+                {t._id === firstActiveId && (
+                  <span className="rounded-full bg-primary px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-white">
+                    Up next
+                  </span>
+                )}
+              </div>
+              <div className="mt-1.5 space-y-1 text-sm text-text-secondary">
+                <p className="flex items-center gap-1.5">
+                  <MapPin className="h-3.5 w-3.5 shrink-0 text-primary" />
+                  From: {t.pickupAddress ?? d?.pickupAddress ?? '—'}
+                </p>
+                <p className="flex items-center gap-1.5">
+                  <Navigation className="h-3.5 w-3.5 shrink-0 text-blue-500" />
+                  To: {t.deliveryAddress ?? t.ngoId?.organizationName ?? '—'}
+                </p>
+              </div>
+              <p className="mt-1.5 text-xs font-medium text-text-secondary">
+                {t.estimatedDistance != null ? `~${t.estimatedDistance} km` : ''}
+                {t.estimatedDistance != null && t.estimatedDuration != null ? ' · ' : ''}
+                {t.estimatedDuration != null ? `~${t.estimatedDuration} min` : ''}
+                {t.routeInfo?.source === 'osrm' && t.routeInfo.roadDistanceKm != null && (
+                  <span className="text-text-secondary"> · road {t.routeInfo.roadDistanceKm} km</span>
+                )}
+              </p>
+            </div>
           </div>
           <StatusBadge status={taskStatusLabel(t.assignmentStatus)} />
         </div>
+
+        {/* Route visual */}
+        <div className="mt-3 flex items-center gap-2 text-xs font-semibold text-text-secondary">
+          <span className="flex items-center gap-1 rounded-full bg-light-green px-2.5 py-1 text-primary">
+            <MapPin className="h-3 w-3" /> Pickup
+          </span>
+          <ArrowRight className="h-4 w-4 text-primary/50" />
+          <span className="flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-1 text-blue-600">
+            <MapPin className="h-3 w-3" /> {t.ngoId?.organizationName ?? 'NGO'}
+          </span>
+        </div>
+
         {t._id === firstActiveId && (
           <div className="mt-3">
             <GoogleMapsPanel
@@ -178,25 +219,21 @@ export function MyTasksPage() {
               routeDestination={1}
               routeWaypoints={[0]}
             />
-            {t.routeInfo?.source === 'osrm' && t.routeInfo.roadDistanceKm != null && (
-              <p className="mt-1.5 text-xs text-text-secondary">
-                Road route: {t.routeInfo.roadDistanceKm} km · ~{t.routeInfo.durationMin} min
-                {t.routeInfo.straightLineKm != null && ` · straight-line ${t.routeInfo.straightLineKm} km`}
-              </p>
-            )}
           </div>
         )}
-        <div className="mt-3 flex flex-wrap items-center gap-2">
+
+        {/* Action footer — separated from content by a divider */}
+        <div className="mt-4 flex flex-wrap items-center gap-2.5 border-t border-line pt-4">
           {['accepted', 'going_to_pickup', 'arrived_at_pickup', 'food_collected', 'going_to_ngo', 'awaiting_proof'].includes(t.assignmentStatus) && (
             <button
               onClick={() => toggleShareLocation(t._id)}
-              className={`flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold ${
+              className={`flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold transition ${
                 sharingTask === t._id
                   ? 'bg-red-100 text-red-600 hover:bg-red-50'
-                  : 'border border-primary text-primary hover:bg-light-green'
+                  : 'border-2 border-primary text-primary hover:bg-light-green'
               }`}
             >
-              <MapPin className="h-3.5 w-3.5" />
+              <Share2 className="h-4 w-4" />
               {sharingTask === t._id ? 'Stop Sharing' : 'Share Live Location'}
             </button>
           )}
@@ -205,17 +242,17 @@ export function MyTasksPage() {
               <button
                 onClick={() => act(t._id, 'accepted')}
                 disabled={busy === t._id}
-                className="flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-secondary disabled:opacity-60"
+                className="flex items-center gap-2 rounded-full bg-primary px-6 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-secondary disabled:opacity-60"
               >
-                {busy === t._id ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
+                {busy === t._id ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
                 Accept
               </button>
               <button
                 onClick={() => act(t._id, 'rejected')}
                 disabled={busy === t._id}
-                className="flex items-center gap-2 rounded-full border border-red-200 px-5 py-2.5 text-sm font-semibold text-red-600 hover:bg-red-50 disabled:opacity-60"
+                className="flex items-center gap-2 rounded-full border-2 border-red-200 px-5 py-2.5 text-sm font-bold text-red-600 transition hover:bg-red-50 disabled:opacity-60"
               >
-                <XCircle className="h-3.5 w-3.5" /> Decline
+                <XCircle className="h-4 w-4" /> Decline
               </button>
             </>
           )}
@@ -223,54 +260,65 @@ export function MyTasksPage() {
             <button
               onClick={() => act(t._id, milestone.status)}
               disabled={busy === t._id}
-              className="flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-secondary disabled:opacity-60"
+              className="flex items-center gap-2 rounded-full bg-primary px-6 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-secondary disabled:opacity-60"
             >
-              {busy === t._id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Truck className="h-3.5 w-3.5" />}
+              {busy === t._id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Truck className="h-4 w-4" />}
               {milestone.label}
             </button>
-          )}
-          {t.assignmentStatus === 'awaiting_proof' && (
-            <div className="mt-3 w-full rounded-xl border border-amber-200 bg-amber-50 p-3">
-              <p className="text-xs font-bold text-amber-800">Delivery Proof Required</p>
-              <p className="mt-0.5 text-[11px] text-amber-700">
-                Ask the recipient (donor/NGO) for the 6-digit OTP, or upload a handover photo.
-              </p>
-              <div className="mt-2 flex flex-wrap items-center gap-2">
-                <input
-                  inputMode="numeric"
-                  maxLength={6}
-                  placeholder="6-digit OTP"
-                  value={proofOtp[t._id] ?? ''}
-                  onChange={(e) => setProofOtp((s) => ({ ...s, [t._id]: e.target.value.replace(/\D/g, '') }))}
-                  className="w-32 rounded-lg border border-slate-200 bg-card px-3 py-1.5 text-sm outline-none focus:border-primary"
-                />
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={(e) => setProofPhoto((s) => ({ ...s, [t._id]: e.target.files?.[0] ?? null }))}
-                  className="max-w-40 text-xs text-text-secondary file:mr-2 file:rounded-full file:border-0 file:bg-light-green file:px-3 file:py-1 file:text-xs file:font-semibold file:text-primary"
-                />
-                <button
-                  onClick={() => verifyDelivery(t._id)}
-                  disabled={busy === t._id || (!proofOtp[t._id] && !proofPhoto[t._id])}
-                  className="flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-secondary disabled:opacity-60"
-                >
-                  {busy === t._id ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
-                  Confirm Delivery
-                </button>
-              </div>
-            </div>
           )}
           {canReject && t.assignmentStatus === 'accepted' && (
             <button
               onClick={() => act(t._id, 'rejected')}
               disabled={busy === t._id}
-              className="rounded-full border border-red-200 px-5 py-2.5 text-sm font-semibold text-red-600 hover:bg-red-50 disabled:opacity-60"
+              className="rounded-full border-2 border-red-200 px-5 py-2.5 text-sm font-bold text-red-600 transition hover:bg-red-50 disabled:opacity-60"
             >
               Decline
             </button>
           )}
         </div>
+
+        {t.assignmentStatus === 'awaiting_proof' && (
+          <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-4">
+            <div className="flex items-center gap-2">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-200">
+                <CheckCircle2 className="h-4 w-4 text-amber-700" />
+              </div>
+              <div>
+                <p className="text-sm font-extrabold text-amber-900">Delivery Proof Required</p>
+                <p className="text-xs text-amber-700">
+                  Ask the recipient (donor/NGO) for the 6-digit OTP, or upload a handover photo.
+                </p>
+              </div>
+            </div>
+            <div className="mt-3 flex flex-wrap items-center gap-2.5">
+              <input
+                inputMode="numeric"
+                maxLength={6}
+                placeholder="6-digit OTP"
+                value={proofOtp[t._id] ?? ''}
+                onChange={(e) => setProofOtp((s) => ({ ...s, [t._id]: e.target.value.replace(/\D/g, '') }))}
+                className="w-36 rounded-xl border border-amber-200 bg-card px-4 py-2.5 text-center font-mono text-lg font-bold tracking-[0.3em] text-text outline-none focus:border-primary"
+              />
+              <label className="flex cursor-pointer items-center gap-2 rounded-full border border-amber-300 bg-card px-4 py-2.5 text-xs font-bold text-amber-800 transition hover:bg-amber-100">
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => setProofPhoto((s) => ({ ...s, [t._id]: e.target.files?.[0] ?? null }))}
+                />
+                {proofPhoto[t._id] ? 'Photo selected ✓' : 'Upload Photo'}
+              </label>
+              <button
+                onClick={() => verifyDelivery(t._id)}
+                disabled={busy === t._id || (!proofOtp[t._id] && !proofPhoto[t._id])}
+                className="flex items-center gap-2 rounded-full bg-primary px-6 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-secondary disabled:opacity-60"
+              >
+                {busy === t._id ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
+                Confirm Delivery
+              </button>
+            </div>
+          </div>
+        )}
       </li>
     )
   }
@@ -282,82 +330,114 @@ export function MyTasksPage() {
         <div className="flex justify-center py-12"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
       ) : (
         <div className="space-y-4">
+          {/* Hero strip */}
+          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary-dark via-primary to-secondary px-6 py-6 text-white shadow-xl shadow-primary/20">
+            <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-lime/20 blur-3xl" />
+            <div className="relative flex items-center gap-4">
+              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/10 backdrop-blur">
+                <Bike className="h-7 w-7 text-lime" />
+              </div>
+              <div>
+                <p className="text-lg font-extrabold tracking-tight">
+                  {active.length > 0 ? `${active.length} active task${active.length > 1 ? 's' : ''}` : 'No active tasks'}
+                </p>
+                <p className="text-sm text-white/70">
+                  {active.length > 0 ? 'Work through the milestones below — proof of delivery closes each task.' : 'Claim an available pickup below to get started.'}
+                </p>
+              </div>
+            </div>
+          </div>
+
           <Card title={`Active Tasks (${active.length})`}>
             {active.length === 0 ? (
-              <p className="text-sm text-text-secondary">No active tasks right now.</p>
+              <div className="flex flex-col items-center py-10 text-center">
+                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-light-green">
+                  <CheckCircle2 className="h-7 w-7 text-primary" />
+                </div>
+                <p className="mt-4 text-sm font-bold text-text">All clear</p>
+                <p className="mt-1 text-xs text-text-secondary">No active tasks right now — claim one below.</p>
+              </div>
             ) : (
-              <ul className="space-y-3">{active.map(renderTask)}</ul>
+              <ul className="space-y-4">{active.map(renderTask)}</ul>
             )}
           </Card>
+
           <Card title={`Available Tasks (${available.length})`}>
             {available.length === 0 ? (
-              <p className="text-sm text-text-secondary">
-                No unassigned pickups right now — accepted donations appear here for you to claim.
-              </p>
+              <div className="flex flex-col items-center py-10 text-center">
+                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-green-100">
+                  <Package className="h-7 w-7 text-primary" />
+                </div>
+                <p className="mt-4 text-sm font-bold text-text">Nothing to claim</p>
+                <p className="mt-1 text-xs text-text-secondary">
+                  No unassigned pickups right now — accepted donations appear here for you to claim.
+                </p>
+              </div>
             ) : (
-              <ul className="space-y-3">
+              <ul className="grid gap-4 sm:grid-cols-2">
                 {available.map((t) => {
                   const pickupQuery = t.mapsLink || coordsQuery(t.location) || t.pickupAddress
                   const dropQuery = t.ngo?.mapsLink || coordsQuery(t.ngo?.location) || t.ngo?.address || t.ngo?.organizationName
                   return (
-                    <li key={t._id} className="rounded-xl border border-slate-100 p-4">
-                      <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-                        <div className="min-w-0">
-                          <p className="text-sm font-semibold text-text">
+                    <li key={t._id} className="flex flex-col rounded-2xl border border-line bg-card p-4 shadow-sm transition hover:border-primary/30 hover:shadow-md">
+                      <div className="flex items-start gap-3">
+                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-light-green">
+                          <Package className="h-5 w-5 text-primary" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-sm font-extrabold text-text">
                             {t.foodName}{' '}
-                            <span className="font-normal text-text-secondary">· {t.quantity} {t.unit}</span>
+                            <span className="font-semibold text-text-secondary">· {t.quantity} {t.unit}</span>
                           </p>
-                          <p className="mt-0.5 text-xs text-text-secondary">
-                            From: {t.pickupAddress ?? '—'}
-                          </p>
-                          <p className="text-xs text-text-secondary">
-                            To: {t.ngo?.organizationName ?? '—'}
-                          </p>
-                          <p className="mt-1 text-[11px] text-slate-400">
+                          <div className="mt-1.5 space-y-1 text-xs text-text-secondary">
+                            <p className="flex items-center gap-1.5">
+                              <MapPin className="h-3 w-3 shrink-0 text-primary" /> {t.pickupAddress ?? '—'}
+                            </p>
+                            <p className="flex items-center gap-1.5">
+                              <Navigation className="h-3 w-3 shrink-0 text-blue-500" /> To: {t.ngo?.organizationName ?? '—'}
+                            </p>
+                          </div>
+                          <p className="mt-1.5 text-[11px] font-medium text-text-secondary">
                             {t.foodCategory ?? ''}
                             {t.urgencyLevel ? ` · ${t.urgencyLevel} urgency` : ''}
                             {t.freshnessScore != null ? ` · freshness ${t.freshnessScore}%` : ''}
                           </p>
-                          <div className="mt-2 flex flex-wrap gap-2">
-                            {pickupQuery && (
-                              <button
-                                onClick={() => openGoogleMaps(pickupQuery)}
-                                className="rounded-full border border-primary px-4 py-2 text-xs font-semibold text-primary hover:bg-light-green"
-                              >
-                                Pickup on Maps
-                              </button>
-                            )}
-                            {dropQuery && (
-                              <button
-                                onClick={() => openGoogleMaps(dropQuery)}
-                                className="rounded-full border border-blue-300 px-4 py-2 text-xs font-semibold text-blue-600 hover:bg-blue-50"
-                              >
-                                Drop on Maps
-                              </button>
-                            )}
-                          </div>
                         </div>
-                        <button
-                          onClick={() => claim(t._id)}
-                          disabled={claimBusy === t._id || active.length > 0}
-                          title={active.length > 0 ? 'Finish your current task first' : undefined}
-                          className="flex shrink-0 items-center gap-1 self-start rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-secondary disabled:opacity-50"
-                        >
-                          {claimBusy === t._id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Truck className="h-3.5 w-3.5" />}
-                          Claim Task
-                        </button>
                       </div>
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        {pickupQuery && (
+                          <button
+                            onClick={() => openGoogleMaps(pickupQuery)}
+                            className="rounded-full border border-primary px-3 py-1.5 text-[11px] font-bold text-primary transition hover:bg-light-green"
+                          >
+                            Pickup on Maps
+                          </button>
+                        )}
+                        {dropQuery && (
+                          <button
+                            onClick={() => openGoogleMaps(dropQuery)}
+                            className="rounded-full border border-blue-300 px-3 py-1.5 text-[11px] font-bold text-blue-600 transition hover:bg-blue-50"
+                          >
+                            Drop on Maps
+                          </button>
+                        )}
+                      </div>
+                      <button
+                        onClick={() => claim(t._id)}
+                        disabled={claimBusy === t._id || active.length > 0}
+                        title={active.length > 0 ? 'Finish your current task first' : undefined}
+                        className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-secondary disabled:opacity-50"
+                      >
+                        {claimBusy === t._id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Truck className="h-4 w-4" />}
+                        {active.length > 0 ? 'Finish current task first' : 'Claim Task'}
+                      </button>
                     </li>
                   )
                 })}
               </ul>
             )}
           </Card>
-          {done.length > 0 && (
-            <Card title="Completed">
-              <ul className="space-y-3">{done.map(renderTask)}</ul>
-            </Card>
-          )}
+
         </div>
       )}
     </DashboardLayout>
