@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Boxes, Building2, CheckCircle2, Clock, Eye, Gift, Loader2, RefreshCw, X } from 'lucide-react'
 import { DashboardLayout } from '../../components/layout/DashboardLayout'
 import { Card } from '../../components/common/Card'
@@ -175,15 +176,24 @@ export function MyDonationsPage() {
       <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary-dark via-primary to-secondary px-6 py-8 text-white shadow-xl shadow-primary/20 lg:px-8">
         <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-lime/20 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-24 left-1/3 h-56 w-56 rounded-full bg-blue-400/20 blur-3xl" />
-        <div className="relative">
-          <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-bold text-lime backdrop-blur">
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-lime" /> Your Donations
-          </span>
-          <h2 className="mt-3 text-2xl font-extrabold tracking-tight lg:text-3xl">Every meal you rescue matters</h2>
-          <p className="mt-1.5 max-w-md text-sm text-white/70">
-            Track donations from AI assessment to doorstep delivery — and match surplus with nearby NGOs.
-          </p>
-          <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="relative flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
+          <div className="max-w-xl">
+            <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-bold text-lime backdrop-blur">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-lime" /> Your Donations
+            </span>
+            <h2 className="mt-3 text-2xl font-extrabold tracking-tight lg:text-3xl">Every meal you rescue matters</h2>
+            <p className="mt-1.5 max-w-md text-sm text-white/70">
+              Track donations from AI assessment to doorstep delivery — and match surplus with nearby NGOs.
+            </p>
+          </div>
+          <Link
+            to="/add-donation"
+            className="inline-flex shrink-0 items-center gap-2 self-start rounded-full bg-lime px-6 py-3 text-sm font-extrabold text-primary-dark shadow-lg shadow-black/20 transition hover:brightness-105"
+          >
+            <Gift className="h-4 w-4" /> Add Donation
+          </Link>
+        </div>
+        <div className="relative mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
             {heroStats.map((s) => (
               <div key={s.label} className="rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-sm transition hover:bg-white/15">
                 <div className="flex items-center gap-2.5">
@@ -197,7 +207,6 @@ export function MyDonationsPage() {
               </div>
             ))}
           </div>
-        </div>
       </div>
 
       <Card className="mt-4">
@@ -207,14 +216,14 @@ export function MyDonationsPage() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search donations..."
-              className="w-full rounded-full border border-line bg-background py-2.5 pl-10 pr-4 text-sm outline-none transition focus:border-primary focus:bg-card"
+              className="w-full rounded-full border border-green-200 bg-light-green py-2.5 pl-10 pr-4 text-sm text-primary outline-none transition placeholder:text-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/20"
             />
-            <Gift className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-text-secondary" />
+            <Gift className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-primary" />
           </div>
           <div className="flex flex-wrap gap-1.5">
             <button
               onClick={() => setStatus('')}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${status === '' ? 'bg-primary text-white shadow-sm' : 'border border-line bg-background text-text-secondary hover:border-primary/40 hover:text-text'}`}
+              className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${status === '' ? 'bg-primary text-white shadow-sm' : 'border border-green-200 bg-light-green text-primary hover:bg-green-100'}`}
             >
               All
             </button>
@@ -222,7 +231,7 @@ export function MyDonationsPage() {
               <button
                 key={s.value}
                 onClick={() => setStatus(s.value)}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${status === s.value ? 'bg-primary text-white shadow-sm' : 'border border-line bg-background text-text-secondary hover:border-primary/40 hover:text-text'}`}
+                className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${status === s.value ? 'bg-primary text-white shadow-sm' : 'border border-green-200 bg-light-green text-primary hover:bg-green-100'}`}
               >
                 {s.label}
               </button>

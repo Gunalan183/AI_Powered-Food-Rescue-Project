@@ -31,6 +31,7 @@ export function MyTasksPage() {
   const [claimBusy, setClaimBusy] = useState<string | null>(null)
   const [proofOtp, setProofOtp] = useState<Record<string, string>>({})
   const [proofPhoto, setProofPhoto] = useState<Record<string, File | null>>({})
+  const [proofOpen, setProofOpen] = useState<string | null>(null)
   const [sharingTask, setSharingTask] = useState<string | null>(null)
   const [shareError, setShareError] = useState('')
   const watchRef = useRef<number | null>(null)
@@ -128,6 +129,7 @@ export function MyTasksPage() {
 
   const active = tasks.filter((t) => ACTIVE.includes(t.assignmentStatus))
   const firstActiveId = active[0]?._id
+  const proofTask = proofOpen ? tasks.find((t) => t._id === proofOpen) ?? null : null
 
   const renderTask = (t: PickupTask) => {
     const d = t.donationId
@@ -275,50 +277,15 @@ export function MyTasksPage() {
               Decline
             </button>
           )}
+          {t.assignmentStatus === 'awaiting_proof' && (
+            <button
+              onClick={() => setProofOpen(t._id)}
+              className="flex items-center gap-2 rounded-full bg-amber-500 px-6 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-amber-600"
+            >
+              <CheckCircle2 className="h-4 w-4" /> Verify Delivery
+            </button>
+          )}
         </div>
-
-        {t.assignmentStatus === 'awaiting_proof' && (
-          <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-4">
-            <div className="flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-200">
-                <CheckCircle2 className="h-4 w-4 text-amber-700" />
-              </div>
-              <div>
-                <p className="text-sm font-extrabold text-amber-900">Delivery Proof Required</p>
-                <p className="text-xs text-amber-700">
-                  Ask the recipient (donor/NGO) for the 6-digit OTP, or upload a handover photo.
-                </p>
-              </div>
-            </div>
-            <div className="mt-3 flex flex-wrap items-center gap-2.5">
-              <input
-                inputMode="numeric"
-                maxLength={6}
-                placeholder="6-digit OTP"
-                value={proofOtp[t._id] ?? ''}
-                onChange={(e) => setProofOtp((s) => ({ ...s, [t._id]: e.target.value.replace(/\D/g, '') }))}
-                className="w-36 rounded-xl border border-amber-200 bg-card px-4 py-2.5 text-center font-mono text-lg font-bold tracking-[0.3em] text-text outline-none focus:border-primary"
-              />
-              <label className="flex cursor-pointer items-center gap-2 rounded-full border border-amber-300 bg-card px-4 py-2.5 text-xs font-bold text-amber-800 transition hover:bg-amber-100">
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={(e) => setProofPhoto((s) => ({ ...s, [t._id]: e.target.files?.[0] ?? null }))}
-                />
-                {proofPhoto[t._id] ? 'Photo selected ✓' : 'Upload Photo'}
-              </label>
-              <button
-                onClick={() => verifyDelivery(t._id)}
-                disabled={busy === t._id || (!proofOtp[t._id] && !proofPhoto[t._id])}
-                className="flex items-center gap-2 rounded-full bg-primary px-6 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-secondary disabled:opacity-60"
-              >
-                {busy === t._id ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
-                Confirm Delivery
-              </button>
-            </div>
-          </div>
-        )}
       </li>
     )
   }
@@ -438,6 +405,100 @@ export function MyTasksPage() {
             )}
           </Card>
 
+        </div>
+      )}
+
+      {/* Delivery proof modal */}
+      {proofTask && (
+        <div
+          className="fixed inset-0 z-50 flex animate-[fadeIn_.2s_ease-out] items-center justify-center bg-primary-dark/50 p-4 backdrop-blur-sm"
+          onClick={() => setProofOpen(null)}
+        >
+          <div
+            className="w-full max-w-md animate-[modalIn_.25s_ease-out] rounded-3xl border border-line bg-card p-6 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between">
+              <div className="flex items-center gap-3">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100">
+                  <CheckCircle2 className="h-6 w-6 text-amber-600" />
+                </div>
+                <div>
+                  <h3 className="text-lg font-extrabold text-text">Confirm Delivery</h3>
+                  <p className="text-xs font-medium text-text-secondary">
+                    {proofTask.donationId?.foodName ?? 'Pickup task'}
+                    {proofTask.donationId ? ` · ${proofTask.donationId.quantity} ${proofTask.donationId.unit}` : ''}
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={() => setProofOpen(null)}
+                className="rounded-full p-1.5 text-text-secondary transition hover:bg-slate-100"
+                aria-label="Close"
+              >
+                <XCircle className="h-5 w-5" />
+              </button>
+            </div>
+
+            <p className="mt-4 rounded-xl bg-amber-50 px-3.5 py-2.5 text-xs font-medium leading-relaxed text-amber-800">
+              Ask the recipient (donor/NGO) for the 6-digit OTP, or upload a handover photo.
+            </p>
+
+            <div className="mt-4">
+              <label className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-text-secondary">
+                Delivery OTP
+              </label>
+              <input
+                inputMode="numeric"
+                maxLength={6}
+                placeholder="••••••"
+                value={proofOtp[proofTask._id] ?? ''}
+                onChange={(e) => setProofOtp((s) => ({ ...s, [proofTask._id]: e.target.value.replace(/\D/g, '') }))}
+                className="w-full rounded-xl border border-line bg-background px-4 py-3 text-center font-mono text-2xl font-extrabold tracking-[0.4em] text-text outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
+              />
+            </div>
+
+            <div className="mt-4">
+              <label className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-text-secondary">
+                Or upload handover photo
+              </label>
+              <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-line bg-background px-4 py-3.5 text-sm font-bold text-text-secondary transition hover:border-primary/50 hover:bg-light-green hover:text-primary">
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => setProofPhoto((s) => ({ ...s, [proofTask._id]: e.target.files?.[0] ?? null }))}
+                />
+                {proofPhoto[proofTask._id] ? (
+                  <span className="flex items-center gap-2 text-primary">
+                    <CheckCircle2 className="h-4 w-4" /> {proofPhoto[proofTask._id]!.name}
+                  </span>
+                ) : (
+                  'Choose a photo'
+                )}
+              </label>
+            </div>
+
+            <div className="mt-6 flex gap-3">
+              <button
+                onClick={() => setProofOpen(null)}
+                className="flex-1 rounded-full border-2 border-line px-5 py-2.5 text-sm font-bold text-text-secondary transition hover:bg-slate-50"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={() => {
+                  verifyDelivery(proofTask._id)
+                  setProofOpen(null)
+                }}
+                disabled={busy === proofTask._id || (!proofOtp[proofTask._id] && !proofPhoto[proofTask._id])}
+                className="flex flex-1 items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-white shadow-md shadow-primary/25 transition hover:bg-secondary disabled:opacity-50"
+              >
+                {busy === proofTask._id ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
+                Confirm Delivery
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </DashboardLayout>
