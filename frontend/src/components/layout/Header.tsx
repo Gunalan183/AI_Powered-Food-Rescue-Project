@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom'
 import {
   Bell,
   ChevronDown,
+  ChevronsLeft,
+  ChevronsRight,
   LogOut,
   Menu,
   Search,
@@ -16,9 +18,11 @@ interface HeaderProps {
   title?: string
   subtitle?: string
   onMenuClick: () => void
+  onToggleSidebar?: () => void
+  sidebarCollapsed?: boolean
 }
 
-export function Header({ title, subtitle, onMenuClick }: HeaderProps) {
+export function Header({ title, subtitle, onMenuClick, onToggleSidebar, sidebarCollapsed }: HeaderProps) {
   const [profileOpen, setProfileOpen] = useState(false)
   const [notifOpen, setNotifOpen] = useState(false)
   const unread = notifications.filter((n) => !n.read).length
@@ -49,6 +53,17 @@ export function Header({ title, subtitle, onMenuClick }: HeaderProps) {
       >
         <Menu className="h-5 w-5" />
       </button>
+
+      {onToggleSidebar && (
+        <button
+          className="hidden rounded-lg border border-line bg-card p-2 text-text-secondary shadow-sm transition hover:bg-light-green hover:text-primary lg:block"
+          onClick={onToggleSidebar}
+          aria-label={sidebarCollapsed ? 'Open sidebar' : 'Close sidebar'}
+          title={sidebarCollapsed ? 'Open sidebar' : 'Close sidebar'}
+        >
+          {sidebarCollapsed ? <ChevronsRight className="h-5 w-5" /> : <ChevronsLeft className="h-5 w-5" />}
+        </button>
+      )}
 
       <div className="min-w-0 flex-1">
         {title && <h1 className="truncate text-lg font-bold text-text">{title}</h1>}

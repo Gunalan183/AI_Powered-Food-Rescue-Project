@@ -1,4 +1,5 @@
 import {
+  ArrowLeftRight,
   BarChart3,
   Bell,
   Gift,
@@ -14,6 +15,7 @@ import {
   ShieldCheck,
   LogOut,
   User,
+  Star,
 } from 'lucide-react'
 import type { NavItem } from '../components/layout/Sidebar'
 
@@ -53,14 +55,15 @@ export const adminNav: NavItem[] = [
   { label: 'Dashboard', to: '/admin', icon: LayoutDashboard },
   { label: 'User Management', to: '/admin/users', icon: Users },
   { label: 'NGO Verification', to: '/admin/ngo-verification', icon: ShieldCheck },
-  { label: 'Volunteers', to: '/admin/volunteers', icon: UserCheck },
-  { label: 'Donations', to: '/admin/donations', icon: Gift },
-  { label: 'Pickups', to: '/admin/pickups', icon: Truck },
+  { label: 'Volunteer Management', to: '/admin/volunteers', icon: UserCheck },
+  { label: 'Donation Management', to: '/admin/donations', icon: Gift },
+  { label: 'Pickup Monitoring', to: '/admin/pickups', icon: Truck },
   { label: 'AI Assessments', to: '/admin/assessments', icon: ClipboardList },
-  { label: 'Analytics', to: '/admin/analytics', icon: BarChart3 },
-  { label: 'Feedback', to: '/admin/feedback', icon: Bell },
+  { label: 'Demand Analytics', to: '/admin/analytics', icon: BarChart3 },
+  { label: 'Surplus Analytics', to: '/admin/analytics', icon: ArrowLeftRight },
   { label: 'Reports', to: '/admin/reports', icon: ClipboardList },
-  { label: 'Settings', to: '/admin/settings', icon: Settings },
+  { label: 'Feedback', to: '/admin/feedback', icon: Star },
+  { label: 'System Settings', to: '/admin/settings', icon: Settings },
   { label: 'Logout', to: '/login', icon: LogOut },
 ]
 

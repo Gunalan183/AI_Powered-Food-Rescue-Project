@@ -51,6 +51,19 @@
   --color-orange-100: #fceedc;
 }
 
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.animate-marquee {
+  animation: marquee 36s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
 body {
   margin: 0;
   background-color: var(--color-background);
