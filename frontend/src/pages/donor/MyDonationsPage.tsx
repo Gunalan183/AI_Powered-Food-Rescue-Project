@@ -4,7 +4,7 @@ import { DashboardLayout } from '../../components/layout/DashboardLayout'
 import { Card } from '../../components/common/Card'
 import { StatusBadge } from '../../components/common/StatusBadge'
 import { AssessmentResult } from '../../components/common/AssessmentResult'
-import { matchingApi, donationApi, type Donation, type FoodAssessment, type NgoMatch } from '../../services/api'
+import { matchingApi, donationApi, requestApi, type Donation, type DonationRequestItem, type FoodAssessment, type NgoMatch } from '../../services/api'
 import {
   CANCELLABLE_STATUSES,
   DONATION_STATUS_OPTIONS,
@@ -31,6 +31,8 @@ export function MyDonationsPage() {
   const [matches, setMatches] = useState<NgoMatch[] | null>(null)
   const [matchesLoading, setMatchesLoading] = useState(false)
   const [confirmingId, setConfirmingId] = useState<string | null>(null)
+  const [donationRequests, setDonationRequests] = useState<DonationRequestItem[]>([])
+  const [respondingReq, setRespondingReq] = useState<string | null>(null)
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -58,9 +60,29 @@ export function MyDonationsPage() {
   useEffect(() => {
     setAssessment(null)
     setMatches(null)
+    setDonationRequests([])
     if (!selected?._id) return
     donationApi.getAssessment(selected._id).then(setAssessment).catch(() => setAssessment(null))
+    requestApi
+      .listMine({ limit: 50 })
+      .then((res) => setDonationRequests(res.requests.filter((r) => r.donationId?._id === selected._id)))
+      .catch(() => setDonationRequests([]))
   }, [selected?._id])
+
+  const respondToRequest = async (id: string, action: 'accept' | 'reject') => {
+    setRespondingReq(id)
+    try {
+      const res = await requestApi.respond(id, action)
+      setSelected(res.donation)
+      setDonationRequests((prev) => prev.map((r) => (r._id === id ? { ...r, status: action === 'accept' ? 'accepted' : 'rejected', respondedAt: new Date().toISOString() } : r)))
+      await load()
+    } catch (err: unknown) {
+      const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message
+      alert(msg ?? 'Action failed')
+    } finally {
+      setRespondingReq(null)
+    }
+  }
 
   const loadMatches = async (donationId: string) => {
     setMatchesLoading(true)
@@ -431,6 +453,49 @@ export function MyDonationsPage() {
                     ))}
                   </ul>
                 )}
+              </div>
+            )}
+            {donationRequests.length > 0 && (
+              <div className="mt-4 rounded-xl border border-primary/20 bg-light-green/50 p-3">
+                <p className="mb-2 text-xs font-bold uppercase tracking-wide text-text-secondary">
+                  NGO Requests
+                </p>
+                <ul className="space-y-2">
+                  {donationRequests.map((r) => (
+                    <li key={r._id} className="flex items-center justify-between gap-3 rounded-xl bg-card p-3 shadow-sm">
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold text-text">
+                          {r.ngoId?.organizationName ?? 'NGO'}
+                        </p>
+                        <p className="text-xs text-text-secondary">
+                          {r.initiatedBy === 'ngo' ? 'Requested this donation' : 'Your match request'}
+                          {r.message ? ` — "${r.message}"` : ''}
+                        </p>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-2">
+                        <StatusBadge status={donationStatusLabel(r.status === 'pending' ? 'matched' : r.status === 'accepted' ? 'accepted' : r.status === 'rejected' ? 'rejected' : 'cancelled')} />
+                        {r.status === 'pending' && r.initiatedBy === 'ngo' && (
+                          <>
+                            <button
+                              onClick={() => respondToRequest(r._id, 'accept')}
+                              disabled={respondingReq === r._id}
+                              className="rounded-full bg-primary px-3 py-1.5 text-xs font-bold text-white hover:bg-secondary disabled:opacity-60"
+                            >
+                              {respondingReq === r._id ? '...' : 'Accept'}
+                            </button>
+                            <button
+                              onClick={() => respondToRequest(r._id, 'reject')}
+                              disabled={respondingReq === r._id}
+                              className="rounded-full border border-red-200 px-3 py-1.5 text-xs font-bold text-red-600 hover:bg-red-50 disabled:opacity-60"
+                            >
+                              Decline
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
               </div>
             )}
             <div className="mt-5 flex gap-3">

@@ -47,6 +47,64 @@ export const listMyRequests = asyncHandler(async (req, res) => {
   res.json({ success: true, data: items, pagination: { page, limit, total } })
 })
 
+export const requestDonation = asyncHandler(async (req, res) => {
+  if (req.user.role !== 'ngo' && req.user.role !== 'admin') {
+    throw new ApiError(403, 'Only NGOs can request donations')
+  }
+  const { donationId, message } = req.body
+  if (!donationId) throw new ApiError(400, 'donationId is required')
+
+  const donation = await FoodDonation.findById(donationId)
+  if (!donation) throw new ApiError(404, 'Donation not found')
+  if (donation.status !== 'available') {
+    throw new ApiError(409, `Donation is not available (status: ${donation.status})`)
+  }
+
+  const ngo = await NGO.findOne({ userId: req.user._id })
+  if (!ngo) throw new ApiError(404, 'NGO profile not found')
+
+  const existing = await DonationRequest.findOne({
+    donationId: donation._id,
+    status: { $in: ['pending', 'accepted'] },
+  })
+  if (existing) throw new ApiError(409, 'A pending or accepted request already exists for this donation')
+
+  const request = await DonationRequest.create({
+    donationId: donation._id,
+    ngoId: ngo._id,
+    status: 'pending',
+    initiatedBy: 'ngo',
+    message,
+  })
+
+  donation.status = 'matched'
+  await donation.save()
+
+  const notif = await Notification.create({
+    userId: donation.donorId,
+    type: 'match',
+    title: 'New donation request',
+    message: `${ngo.organizationName} wants your ${donation.foodName} donation (${donation.quantity} ${donation.unit}).`,
+    relatedId: donation._id,
+    relatedModel: 'FoodDonation',
+  }).catch(() => null)
+  if (notif) emitNotification(donation.donorId, notif)
+
+  await ActivityLog.create({
+    actorId: req.user._id,
+    action: 'donationRequest.created',
+    entity: 'DonationRequest',
+    entityId: request._id,
+    details: { donationId: donation._id, ngoId: ngo._id, initiatedBy: 'ngo' },
+  }).catch(() => {})
+
+  res.status(201).json({
+    success: true,
+    message: 'Request sent to donor',
+    data: { request, donation },
+  })
+})
+
 export const respondToRequest = asyncHandler(async (req, res) => {
   const { action, message } = req.body
   if (!['accept', 'reject'].includes(action)) {
@@ -67,9 +125,14 @@ export const respondToRequest = asyncHandler(async (req, res) => {
 
   const isNgoOwner = ngo.userId && ngo.userId.toString() === req.user._id.toString()
   const isDonor = donation.donorId.toString() === req.user._id.toString()
-  const canRespond = isNgoOwner || req.user.role === 'admin' || (isDonor && action === 'reject')
+  const ngoInitiated = request.initiatedBy === 'ngo'
+  const canRespond = ngoInitiated
+    ? isDonor || req.user.role === 'admin'
+    : isNgoOwner || req.user.role === 'admin' || (isDonor && action === 'reject')
   if (!canRespond) {
-    throw new ApiError(403, 'Only the matched NGO (or admin) can respond to this request')
+    throw new ApiError(403, ngoInitiated
+      ? 'Only the donor (or admin) can respond to this request'
+      : 'Only the matched NGO (or admin) can respond to this request')
   }
 
   if (action === 'accept') {
@@ -95,16 +158,29 @@ export const respondToRequest = asyncHandler(async (req, res) => {
 
   await Promise.all([request.save(), donation.save()])
 
-  const notifyUserId = action === 'accept' ? donation.donorId : ngo.userId
-  const title = action === 'accept' ? 'Donation request accepted' : 'Donation request declined'
+  let notifyUserId
+  let title
+  let notifMessage
+  if (ngoInitiated) {
+    notifyUserId = ngo.userId
+    title = action === 'accept' ? 'Donation request accepted by donor' : 'Donation request declined by donor'
+    notifMessage =
+      action === 'accept'
+        ? `The donor accepted ${ngo.organizationName}'s request for ${donation.foodName}.`
+        : `The donor declined ${ngo.organizationName}'s request for ${donation.foodName}.`
+  } else {
+    notifyUserId = action === 'accept' ? donation.donorId : ngo.userId
+    title = action === 'accept' ? 'Donation request accepted' : 'Donation request declined'
+    notifMessage =
+      action === 'accept'
+        ? `${ngo.organizationName} accepted your ${donation.foodName} donation.`
+        : `${donation.foodName} request was declined${ngo.organizationName ? ` by ${ngo.organizationName}` : ''}.`
+  }
   const notif = await Notification.create({
     userId: notifyUserId,
     type: action === 'accept' ? 'acceptance' : 'system',
     title,
-    message:
-      action === 'accept'
-        ? `${ngo.organizationName} accepted your ${donation.foodName} donation.`
-        : `${donation.foodName} request was declined${ngo.organizationName ? ` by ${ngo.organizationName}` : ''}.`,
+    message: notifMessage,
     relatedId: donation._id,
     relatedModel: 'FoodDonation',
   }).catch(() => null)

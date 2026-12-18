@@ -15,6 +15,7 @@ import { AnalyticsPage } from './pages/donor/AnalyticsPage'
 import { SettingsPage } from './pages/donor/SettingsPage'
 import { NgoDashboardPage } from './pages/ngo/NgodashboardPage'
 import { DonationRequestsPage } from './pages/ngo/DonationRequestsPage'
+import { NgoHistoryPage } from './pages/ngo/NgoHistoryPage'
 import { RequestPickupPage } from './pages/ngo/RequestPickupPage'
 import { MyTasksPage } from './pages/volunteer/MyTasksPage'
 import { VolunteerDashboardPage } from './pages/volunteer/VolunteerDashboardPage'
@@ -91,6 +92,7 @@ function App() {
           <Route path="/ngo" element={ngo(<NgoDashboardPage />)} />
           <Route path="/ngo/received" element={ngo(<NgoReceivedPage />)} />
           <Route path="/ngo/requests" element={ngo(<DonationRequestsPage />)} />
+          <Route path="/ngo/history" element={ngo(<NgoHistoryPage />)} />
           <Route path="/ngo/pickup" element={ngo(<RequestPickupPage />)} />
           <Route path="/ngo/profile" element={ngo(<NgoProfilePage />)} />
           <Route path="/ngo/notifications" element={ngo(<NgoNotifications />)} />

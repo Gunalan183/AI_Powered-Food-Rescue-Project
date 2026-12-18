@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { CheckCircle2, Clock, Gift, Loader2, MapPin, Sparkles, XCircle } from 'lucide-react'
+import { CheckCircle2, Clock, Gift, HandHeart, Loader2, MapPin, Sparkles, XCircle } from 'lucide-react'
 import { DashboardLayout } from '../../components/layout/DashboardLayout'
 import { Card } from '../../components/common/Card'
 import { StatusBadge } from '../../components/common/StatusBadge'
@@ -20,6 +20,7 @@ export function DonationRequestsPage() {
   const [available, setAvailable] = useState<NgoAvailableDonation[]>([])
   const [loading, setLoading] = useState(true)
   const [responding, setResponding] = useState<string | null>(null)
+  const [requestingId, setRequestingId] = useState<string | null>(null)
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -41,6 +42,19 @@ export function DonationRequestsPage() {
     load()
   }, [load])
 
+  const requestDonation = async (donationId: string) => {
+    setRequestingId(donationId)
+    try {
+      await requestApi.create(donationId)
+      await load()
+    } catch (err: unknown) {
+      const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message
+      alert(msg ?? 'Request failed')
+    } finally {
+      setRequestingId(null)
+    }
+  }
+
   const respond = async (id: string, action: 'accept' | 'reject') => {
     setResponding(id)
     try {
@@ -55,7 +69,6 @@ export function DonationRequestsPage() {
   }
 
   const pending = requests.filter((r) => r.status === 'pending')
-  const history = requests.filter((r) => r.status !== 'pending')
   const acceptedCount = requests.filter((r) => r.status === 'accepted').length
   const rejectedCount = requests.filter((r) => r.status === 'rejected').length
 
@@ -170,46 +183,109 @@ export function DonationRequestsPage() {
               Unmatched donations that fit your requirements — a donor still needs to send you a match request before you can accept.
             </p>
             {available.length === 0 ? (
-              <p className="py-6 text-center text-sm text-text-secondary">No available donations match your profile right now.</p>
+              <div className="flex flex-col items-center py-10 text-center">
+                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-light-green">
+                  <Gift className="h-7 w-7 text-primary" />
+                </div>
+                <p className="mt-4 text-sm font-bold text-text">No donations match right now</p>
+                <p className="mt-1 max-w-xs text-xs text-text-secondary">New donations that fit your requirements will appear here automatically.</p>
+              </div>
             ) : (
-              <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 {available.map((a) => {
                   const d = a.donation
                   const query = d.mapsLink || (d.location?.coordinates ? `${d.location.coordinates[0]},${d.location.coordinates[1]}` : '') || d.pickupAddress
                   return (
-                    <li key={d._id} className="flex flex-col rounded-2xl border border-dashed border-line-dark bg-background p-4 transition hover:border-primary/40">
-                      <div className="flex items-start gap-3">
-                        {d.image ? (
-                          <img src={d.image} alt={d.foodName} className="h-12 w-12 shrink-0 rounded-xl object-cover" />
-                        ) : (
-                          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-light-green">
-                            <Gift className="h-5 w-5 text-primary" />
+                    <li key={d._id} className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-card shadow-sm transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg">
+                      {/* Image header */}
+                      {d.image ? (
+                        <div className="relative h-36 w-full overflow-hidden">
+                          <img src={d.image} alt={d.foodName} className="h-full w-full object-cover transition duration-300 group-hover:scale-105" />
+                          <div className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/50 to-transparent" />
+                          <div className="absolute left-3 top-3 flex gap-1.5">
+                            <span className="rounded-full bg-primary px-2.5 py-1 text-[11px] font-extrabold text-white shadow">{a.matchScore}% match</span>
+                            {a.distanceKm != null && (
+                              <span className="flex items-center gap-1 rounded-full bg-black/50 px-2 py-1 text-[11px] font-bold text-white backdrop-blur">
+                                <MapPin className="h-3 w-3" />{a.distanceKm} km
+                              </span>
+                            )}
                           </div>
-                        )}
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-bold text-text">{d.foodName}</p>
-                          <p className="text-xs text-text-secondary">
-                            {d.quantity} {d.unit}{d.foodCategory ? ` · ${d.foodCategory}` : ''}
-                          </p>
                         </div>
-                      </div>
-                      <div className="mt-3 flex items-center justify-between">
-                        <div className="flex items-center gap-1.5">
-                          <span className="rounded-full bg-primary px-2.5 py-1 text-[11px] font-extrabold text-white">{a.matchScore}% match</span>
-                          {a.distanceKm != null && (
-                            <span className="flex items-center gap-1 rounded-full bg-slate-100 px-2 py-1 text-[11px] font-semibold text-text-secondary">
-                              <MapPin className="h-3 w-3" />~{a.distanceKm} km
-                            </span>
+                      ) : (
+                        <div className="relative flex h-28 w-full items-center justify-center bg-gradient-to-br from-light-green to-beige">
+                          <div className="flex items-center gap-2">
+                            <span className="rounded-full bg-primary px-2.5 py-1 text-[11px] font-extrabold text-white shadow">{a.matchScore}% match</span>
+                            {a.distanceKm != null && (
+                              <span className="flex items-center gap-1 rounded-full bg-card px-2 py-1 text-[11px] font-bold text-text-secondary shadow-sm">
+                                <MapPin className="h-3 w-3" />{a.distanceKm} km
+                              </span>
+                            )}
+                          </div>
+                          <Gift className="absolute bottom-3 right-3 h-8 w-8 text-primary/40" />
+                        </div>
+                      )}
+
+                      <div className="flex flex-1 flex-col p-4">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-bold text-text">{d.foodName}</p>
+                            <p className="text-xs text-text-secondary">
+                              {d.quantity} {d.unit} · {d.foodCategory}
+                              {d.foodType ? ` · ${d.foodType === 'vegetarian' ? 'Veg' : 'Non-Veg'}` : ''}
+                            </p>
+                          </div>
+                        </div>
+
+                        {/* Badges */}
+                        <div className="mt-2.5 flex flex-wrap gap-1.5">
+                          {d.urgencyLevel && (
+                            <span className="rounded-full bg-orange-100 px-2 py-0.5 text-[10px] font-bold text-orange-700">{d.urgencyLevel} urgency</span>
+                          )}
+                          {d.freshnessScore != null && (
+                            <span className="rounded-full bg-green-100 px-2 py-0.5 text-[10px] font-semibold text-primary">Freshness {d.freshnessScore}%</span>
+                          )}
+                          {d.donorId?.name && (
+                            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-text-secondary">Donor: {d.donorId.name}</span>
                           )}
                         </div>
-                        {query && (
-                          <button
-                            onClick={() => openGoogleMaps(query)}
-                            className="inline-flex items-center gap-1 rounded-full border border-primary px-3 py-1.5 text-[11px] font-bold text-primary transition hover:bg-light-green"
-                          >
-                            <MapPin className="h-3 w-3" /> Maps
-                          </button>
+
+                        {/* Details */}
+                        <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
+                          <div className="rounded-lg bg-background px-2.5 py-1.5">
+                            <p className="text-[10px] font-bold uppercase tracking-wide text-text-secondary">Prepared</p>
+                            <p className="font-bold text-text">{formatDate(d.preparationDate)}</p>
+                          </div>
+                          <div className="rounded-lg bg-background px-2.5 py-1.5">
+                            <p className="text-[10px] font-bold uppercase tracking-wide text-text-secondary">Storage</p>
+                            <p className="truncate font-bold text-text">{d.storageCondition || '—'}</p>
+                          </div>
+                        </div>
+                        {d.pickupAddress && (
+                          <p className="mt-2 flex items-start gap-1.5 text-[11px] text-text-secondary">
+                            <MapPin className="mt-0.5 h-3 w-3 shrink-0 text-secondary" />
+                            <span className="line-clamp-1">{d.pickupAddress}</span>
+                          </p>
                         )}
+
+                        {/* Actions */}
+                        <div className="mt-auto flex items-center gap-2 pt-4">
+                          {query && (
+                            <button
+                              onClick={() => openGoogleMaps(query)}
+                              className="inline-flex items-center gap-1.5 rounded-full border border-line-dark px-3.5 py-2 text-xs font-bold text-text-secondary transition hover:border-primary/40 hover:text-primary"
+                            >
+                              <MapPin className="h-3.5 w-3.5" /> Maps
+                            </button>
+                          )}
+                          <button
+                            onClick={() => requestDonation(d._id)}
+                            disabled={requestingId === d._id}
+                            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-primary px-3.5 py-2 text-xs font-extrabold text-white shadow-sm transition hover:bg-secondary disabled:opacity-60"
+                          >
+                            {requestingId === d._id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <HandHeart className="h-4 w-4" />}
+                            {requestingId === d._id ? 'Requesting…' : 'Request Food'}
+                          </button>
+                        </div>
                       </div>
                     </li>
                   )
@@ -218,12 +294,7 @@ export function DonationRequestsPage() {
             )}
           </Card>
 
-          {/* History */}
-          {history.length > 0 && (
-            <Card title={`History (${history.length})`} className="mt-4">
-              <ul className="space-y-3">{history.map(renderRow)}</ul>
-            </Card>
-          )}
+          {/* History moved to /ngo/history */}
         </>
       )}
     </DashboardLayout>

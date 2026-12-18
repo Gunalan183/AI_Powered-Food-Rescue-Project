@@ -214,6 +214,7 @@ export interface DonationRequestItem {
     availabilityStatus?: string
   }
   status: 'pending' | 'accepted' | 'rejected' | 'cancelled'
+  initiatedBy?: 'donor' | 'ngo'
   message?: string
   respondedAt?: string
   createdAt: string
@@ -249,6 +250,10 @@ export interface NgoAvailableDonation {
 }
 
 export const requestApi = {
+  create: async (donationId: string, message?: string) => {
+    const { data } = await apiClient.post('/api/v1/requests/request-donation', { donationId, message })
+    return { request: data.data.request as DonationRequestItem, donation: data.data.donation as Donation }
+  },
   listMine: async (params: { status?: string; page?: number; limit?: number } = {}) => {
     const { data } = await apiClient.get('/api/v1/requests/mine', { params })
     return { requests: data.data as DonationRequestItem[], pagination: data.pagination }
