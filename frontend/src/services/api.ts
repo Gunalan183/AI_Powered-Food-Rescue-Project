@@ -151,6 +151,7 @@ export const donationApi = {
       activePickups: number
       monthlyDonations: { month: string; donations: number; kg: number }[]
       weeklyDistribution: { day: string; kg: number }[]
+      dailyDonations: { day: string; donations: number; kg: number }[]
       categoryDistribution: { category: string; donations: number; kg: number }[]
     }
   },

@@ -63,9 +63,9 @@ export function Header({ title, subtitle, onMenuClick, onToggleSidebar, sidebarC
   }
 
   return (
-    <header className="sticky top-0 z-20 flex items-center gap-4 border-b border-line bg-card/80 px-4 py-3 backdrop-blur lg:px-6">
+    <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-white/50 bg-card/50 px-4 py-3 shadow-[0_8px_30px_rgb(0,0,0,0.06)] backdrop-blur-2xl lg:gap-4 lg:px-6">
       <button
-        className="rounded-lg p-2 text-text-secondary hover:bg-slate-100 lg:hidden"
+        className="rounded-xl p-2 text-text-secondary backdrop-blur transition hover:bg-white/60 lg:hidden"
         onClick={onMenuClick}
         aria-label="Open menu"
       >
@@ -74,7 +74,7 @@ export function Header({ title, subtitle, onMenuClick, onToggleSidebar, sidebarC
 
       {onToggleSidebar && (
         <button
-          className="hidden rounded-lg border border-line bg-card p-2 text-text-secondary shadow-sm transition hover:bg-light-green hover:text-primary lg:block"
+          className="hidden rounded-xl border border-white/60 bg-white/50 p-2 text-text-secondary shadow-sm backdrop-blur-md transition hover:bg-light-green/70 hover:text-primary lg:block"
           onClick={onToggleSidebar}
           aria-label={sidebarCollapsed ? 'Open sidebar' : 'Close sidebar'}
           title={sidebarCollapsed ? 'Open sidebar' : 'Close sidebar'}
@@ -89,17 +89,17 @@ export function Header({ title, subtitle, onMenuClick, onToggleSidebar, sidebarC
       </div>
 
       <div className="relative hidden w-64 md:block">
-        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-secondary" />
+        <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-text-secondary" />
         <input
           type="text"
           placeholder="Search donations, NGOs..."
-          className="w-full rounded-full border border-slate-200 bg-slate-50 py-2 pl-9 pr-4 text-sm outline-none focus:border-primary focus:bg-card"
+          className="w-full rounded-full border border-white/60 bg-white/50 py-2 pl-10 pr-4 text-sm text-text shadow-sm backdrop-blur-md outline-none transition placeholder:text-text-secondary/70 focus:border-primary/50 focus:bg-white/70"
         />
       </div>
 
       <div className="relative">
         <button
-          className="relative rounded-full p-2 text-text-secondary hover:bg-slate-100"
+          className="relative rounded-full border border-white/60 bg-white/50 p-2.5 text-text-secondary shadow-sm backdrop-blur-md transition hover:bg-white/80"
           onClick={() => setNotifOpen((v) => !v)}
           aria-label="Notifications"
         >
@@ -111,7 +111,7 @@ export function Header({ title, subtitle, onMenuClick, onToggleSidebar, sidebarC
           )}
         </button>
         {notifOpen && (
-          <div className="absolute right-0 mt-2 w-80 rounded-xl border border-slate-200 bg-card shadow-lg">
+          <div className="absolute right-0 mt-2 w-80 overflow-hidden rounded-2xl border border-white/60 bg-card/80 shadow-xl shadow-primary/10 backdrop-blur-2xl">
             <p className="border-b border-slate-100 px-4 py-3 text-sm font-semibold">
               Notifications
             </p>
@@ -130,10 +130,10 @@ export function Header({ title, subtitle, onMenuClick, onToggleSidebar, sidebarC
 
       <div className="relative">
         <button
-          className="flex items-center gap-2 rounded-full py-1 pl-1 pr-2 hover:bg-slate-100"
+          className="flex items-center gap-2.5 rounded-full border border-white/60 bg-white/50 py-1.5 pl-1.5 pr-3 shadow-sm backdrop-blur-md transition hover:bg-white/80"
           onClick={() => setProfileOpen((v) => !v)}
         >
-          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-sm font-bold text-white">
+          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-primary to-secondary text-sm font-bold text-white shadow-md">
             {initials}
           </div>
           <div className="hidden text-left sm:block">
@@ -145,14 +145,14 @@ export function Header({ title, subtitle, onMenuClick, onToggleSidebar, sidebarC
           <ChevronDown className="h-4 w-4 text-text-secondary" />
         </button>
         {profileOpen && (
-          <div className="absolute right-0 mt-2 w-44 rounded-xl border border-slate-200 bg-card py-1 shadow-lg">
-            <button onClick={() => goTo(profileRoute[user?.role ?? 'donor'] ?? '/settings')} className="flex w-full items-center gap-2 px-4 py-2 text-sm hover:bg-slate-50">
-              <User className="h-4 w-4" /> Profile
+          <div className="absolute right-0 mt-2 w-48 overflow-hidden rounded-2xl border border-white/60 bg-card/80 py-1.5 shadow-xl shadow-primary/10 backdrop-blur-2xl">
+            <button onClick={() => goTo(profileRoute[user?.role ?? 'donor'] ?? '/settings')} className="flex w-full items-center gap-2.5 px-4 py-2.5 text-sm font-medium transition hover:bg-light-green/60">
+              <User className="h-4 w-4 text-primary" /> Profile
             </button>
-            <button onClick={() => goTo(settingsRoute[user?.role ?? 'donor'] ?? '/settings')} className="flex w-full items-center gap-2 px-4 py-2 text-sm hover:bg-slate-50">
-              <Settings className="h-4 w-4" /> Settings
+            <button onClick={() => goTo(settingsRoute[user?.role ?? 'donor'] ?? '/settings')} className="flex w-full items-center gap-2.5 px-4 py-2.5 text-sm font-medium transition hover:bg-light-green/60">
+              <Settings className="h-4 w-4 text-primary" /> Settings
             </button>
-            <button onClick={handleLogout} className="flex w-full items-center gap-2 px-4 py-2 text-sm text-danger hover:bg-slate-50">
+            <button onClick={handleLogout} className="flex w-full items-center gap-2.5 border-t border-line px-4 py-2.5 text-sm font-medium text-danger transition hover:bg-red-50">
               <LogOut className="h-4 w-4" /> Logout
             </button>
           </div>

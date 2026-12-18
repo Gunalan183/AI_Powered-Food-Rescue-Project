@@ -295,18 +295,21 @@ export const getMyDonationStats = asyncHandler(async (req, res) => {
     : 0
 
   // Last 6 months: {month, donations, kg}
+  // Use local-timezone YYYY-MM keys for both buckets and donations —
+  // toISOString() shifts the month in IST and buckets never match.
+  const ym = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`
   const months = []
   for (let i = 5; i >= 0; i--) {
     const d = new Date()
     d.setDate(1)
     d.setHours(0, 0, 0, 0)
     d.setMonth(d.getMonth() - i)
-    months.push({ key: d.toISOString().slice(0, 7), label: d.toLocaleDateString('en-US', { month: 'short' }), donations: 0, kg: 0 })
+    months.push({ key: ym(d), label: d.toLocaleDateString('en-US', { month: 'short' }), donations: 0, kg: 0 })
   }
   const monthIndex = new Map(months.map((m, i) => [m.key, i]))
   const categoryMap = new Map()
   for (const d of donations) {
-    const key = d.createdAt.toISOString().slice(0, 7)
+    const key = ym(new Date(d.createdAt))
     const idx = monthIndex.get(key)
     const kg = donationToKg(d.quantity, d.unit) ?? 0
     if (idx != null) {
@@ -321,20 +324,40 @@ export const getMyDonationStats = asyncHandler(async (req, res) => {
   }
   for (const m of months) m.kg = Math.round(m.kg * 100) / 100
 
-  // Last 7 days of donated kg (for the weekly chart).
+  // Last 7 days of donated kg (for the weekly chart) — local-date keys.
+  const ymd = (date) =>
+    `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
   const week = []
   for (let i = 6; i >= 0; i--) {
     const d = new Date()
     d.setHours(0, 0, 0, 0)
     d.setDate(d.getDate() - i)
-    week.push({ date: d.toISOString().slice(0, 10), day: d.toLocaleDateString('en-US', { weekday: 'short' }), kg: 0 })
+    week.push({ date: ymd(d), day: d.toLocaleDateString('en-US', { weekday: 'short' }), kg: 0 })
   }
   const weekIndex = new Map(week.map((d, i) => [d.date, i]))
   for (const d of donations) {
-    const idx = weekIndex.get(new Date(d.createdAt).toISOString().slice(0, 10))
+    const idx = weekIndex.get(ymd(new Date(d.createdAt)))
     if (idx != null) week[idx].kg += donationToKg(d.quantity, d.unit) ?? 0
   }
   for (const d of week) d.kg = Math.round(d.kg * 100) / 100
+
+  // Last 7 days: {day, donations, kg} — powers the dashboard bar chart.
+  const daily = []
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date()
+    d.setHours(0, 0, 0, 0)
+    d.setDate(d.getDate() - i)
+    daily.push({ key: ymd(d), day: d.toLocaleDateString('en-US', { weekday: 'short' }), donations: 0, kg: 0 })
+  }
+  const dailyIndex = new Map(daily.map((d, i) => [d.key, i]))
+  for (const d of donations) {
+    const idx = dailyIndex.get(ymd(new Date(d.createdAt)))
+    if (idx != null) {
+      daily[idx].donations += 1
+      daily[idx].kg += donationToKg(d.quantity, d.unit) ?? 0
+    }
+  }
+  for (const d of daily) d.kg = Math.round(d.kg * 100) / 100
 
   res.json({
     success: true,
@@ -347,6 +370,7 @@ export const getMyDonationStats = asyncHandler(async (req, res) => {
       activePickups,
       monthlyDonations: months.map(({ label, donations: c, kg }) => ({ month: label, donations: c, kg })),
       weeklyDistribution: week.map(({ day, kg }) => ({ day, kg })),
+      dailyDonations: daily.map(({ day, donations: c, kg }) => ({ day, donations: c, kg })),
       categoryDistribution: [...categoryMap.values()]
         .map((c) => ({ ...c, kg: Math.round(c.kg * 100) / 100 }))
         .sort((a, b) => b.donations - a.donations),
