@@ -38,6 +38,24 @@ export function Header({ title, subtitle, onMenuClick, onToggleSidebar, sidebarC
 
   const roleLabel = user?.role ? user.role[0].toUpperCase() + user.role.slice(1) : 'User'
 
+  const profileRoute: Record<string, string> = {
+    donor: '/settings',
+    ngo: '/ngo/profile',
+    volunteer: '/volunteer/profile',
+    admin: '/admin/settings',
+  }
+  const settingsRoute: Record<string, string> = {
+    donor: '/settings',
+    ngo: '/ngo/profile',
+    volunteer: '/volunteer/profile',
+    admin: '/admin/settings',
+  }
+
+  const goTo = (path: string) => {
+    setProfileOpen(false)
+    navigate(path)
+  }
+
   const handleLogout = () => {
     logout()
     setProfileOpen(false)
@@ -128,10 +146,10 @@ export function Header({ title, subtitle, onMenuClick, onToggleSidebar, sidebarC
         </button>
         {profileOpen && (
           <div className="absolute right-0 mt-2 w-44 rounded-xl border border-slate-200 bg-card py-1 shadow-lg">
-            <button className="flex w-full items-center gap-2 px-4 py-2 text-sm hover:bg-slate-50">
+            <button onClick={() => goTo(profileRoute[user?.role ?? 'donor'] ?? '/settings')} className="flex w-full items-center gap-2 px-4 py-2 text-sm hover:bg-slate-50">
               <User className="h-4 w-4" /> Profile
             </button>
-            <button className="flex w-full items-center gap-2 px-4 py-2 text-sm hover:bg-slate-50">
+            <button onClick={() => goTo(settingsRoute[user?.role ?? 'donor'] ?? '/settings')} className="flex w-full items-center gap-2 px-4 py-2 text-sm hover:bg-slate-50">
               <Settings className="h-4 w-4" /> Settings
             </button>
             <button onClick={handleLogout} className="flex w-full items-center gap-2 px-4 py-2 text-sm text-danger hover:bg-slate-50">

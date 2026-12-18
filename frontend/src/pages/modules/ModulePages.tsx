@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { ExternalLink, Link2, MapPin, Navigation, Search } from 'lucide-react'
+import { CheckCircle2, ExternalLink, Gift, Link2, MapPin, Navigation, Package, Search, Truck } from 'lucide-react'
 import { DashboardLayout } from '../../components/layout/DashboardLayout'
 import { Card } from '../../components/common/Card'
 import { StatusBadge } from '../../components/common/StatusBadge'
@@ -83,6 +83,8 @@ export function ModulePage({ items, title, subtitle, columns, rows, searchable, 
 export function NgoReceivedPage() {
   const [requests, setRequests] = useState<DonationRequestItem[]>([])
   const [loading, setLoading] = useState(true)
+  const [query, setQuery] = useState('')
+  const [statusFilter, setStatusFilter] = useState('all')
 
   useEffect(() => {
     requestApi
@@ -92,46 +94,158 @@ export function NgoReceivedPage() {
       .finally(() => setLoading(false))
   }, [])
 
+  const filtered = useMemo(() => {
+    let list = requests
+    if (statusFilter !== 'all') {
+      list = list.filter((r) => (r.donationId?.status ?? r.status) === statusFilter)
+    }
+    if (query.trim()) {
+      const q = query.toLowerCase()
+      list = list.filter((r) => {
+        const d = r.donationId
+        return [d?.foodName, d?.foodCategory, d?.pickupAddress, d?.donorId?.name]
+          .filter(Boolean)
+          .some((v) => String(v).toLowerCase().includes(q))
+      })
+    }
+    return list
+  }, [requests, statusFilter, query])
+
+  const totalKg = requests.reduce((sum, r) => sum + (Number(r.donationId?.quantity) || 0), 0)
+  const deliveredCount = requests.filter((r) => ['delivered', 'completed'].includes(r.donationId?.status ?? '')).length
+  const inTransit = requests.filter((r) => ['volunteer_assigned', 'pickup_in_progress', 'picked_up'].includes(r.donationId?.status ?? '')).length
+
+  const tabs = [
+    { key: 'all', label: 'All' },
+    { key: 'available', label: 'Ready' },
+    { key: 'volunteer_assigned', label: 'Assigned' },
+    { key: 'pickup_in_progress', label: 'In Transit' },
+    { key: 'delivered', label: 'Delivered' },
+    { key: 'completed', label: 'Completed' },
+  ]
+
   return (
     <DashboardLayout items={ngoNav} headerTitle="Received Donations" headerSubtitle="Food donations accepted by your organization">
-      <Card>
+      {/* Summary strip */}
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        {[
+          { icon: Gift, value: String(requests.length), label: 'Accepted Donations', tint: 'bg-green-100 text-primary' },
+          { icon: Package, value: `${totalKg}`, label: 'Total Quantity', tint: 'bg-blue-100 text-blue-600' },
+          { icon: Truck, value: String(inTransit), label: 'In Transit', tint: 'bg-orange-100 text-orange-600' },
+          { icon: CheckCircle2, value: String(deliveredCount), label: 'Delivered / Completed', tint: 'bg-purple-100 text-purple-600' },
+        ].map((s) => (
+          <div key={s.label} className="flex items-center gap-4 rounded-2xl border border-line bg-card p-4 shadow-sm">
+            <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${s.tint}`}>
+              <s.icon className="h-5 w-5" />
+            </div>
+            <div>
+              <p className="text-xl font-extrabold tracking-tight text-text">{s.value}</p>
+              <p className="text-xs font-semibold text-text-secondary">{s.label}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <Card className="mt-4">
+        {/* Toolbar */}
+        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-wrap gap-1.5">
+            {tabs.map((t) => (
+              <button
+                key={t.key}
+                onClick={() => setStatusFilter(t.key)}
+                className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
+                  statusFilter === t.key
+                    ? 'bg-primary text-white shadow-sm'
+                    : 'border border-line bg-background text-text-secondary hover:border-primary/40 hover:text-text'
+                }`}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+          <div className="relative w-full sm:w-64">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-secondary" />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search food, donor, address..."
+              className="w-full rounded-full border border-line bg-background py-2 pl-9 pr-4 text-sm outline-none transition focus:border-primary focus:bg-card"
+            />
+          </div>
+        </div>
+
         {loading ? (
           <p className="py-8 text-center text-sm text-text-secondary">Loading…</p>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead>
-                <tr className="border-b border-slate-100 text-xs uppercase tracking-wide text-text-secondary">
-                  <th className="py-2 pr-4">Food</th>
-                  <th className="py-2 pr-4">Quantity</th>
-                  <th className="py-2 pr-4">Category</th>
-                  <th className="py-2 pr-4">Donor</th>
-                  <th className="py-2 pr-4">Pickup</th>
-                  <th className="py-2 pr-4">Status</th>
-                  <th className="py-2">Accepted</th>
-                </tr>
-              </thead>
-              <tbody>
-                {requests.map((r) => {
-                  const d = r.donationId
-                  return (
-                    <tr key={r._id} className="border-b border-slate-50 last:border-0">
-                      <td className="py-3 pr-4 font-medium text-text">{d?.foodName ?? '—'}</td>
-                      <td className="py-3 pr-4 text-text-secondary">{d ? `${d.quantity} ${d.unit}` : '—'}</td>
-                      <td className="py-3 pr-4 text-text-secondary">{d?.foodCategory ?? '—'}</td>
-                      <td className="py-3 pr-4 text-text-secondary">{d?.donorId?.name ?? '—'}</td>
-                      <td className="py-3 pr-4 text-text-secondary">{d?.pickupAddress ?? '—'}</td>
-                      <td className="py-3 pr-4"><StatusBadge status={d?.status ?? r.status} /></td>
-                      <td className="py-3 text-text-secondary">{r.respondedAt ? new Date(r.respondedAt).toLocaleDateString() : '—'}</td>
-                    </tr>
-                  )
-                })}
-                {requests.length === 0 && (
-                  <tr><td colSpan={7} className="py-8 text-center text-sm text-text-secondary">No accepted donations yet.</td></tr>
-                )}
-              </tbody>
-            </table>
+        ) : filtered.length === 0 ? (
+          <div className="flex flex-col items-center py-12 text-center">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-light-green">
+              <Gift className="h-7 w-7 text-primary" />
+            </div>
+            <p className="mt-4 text-sm font-semibold text-text">No donations found</p>
+            <p className="mt-1 text-xs text-text-secondary">
+              {query || statusFilter !== 'all' ? 'Try a different filter or search term.' : 'Accepted donations will appear here.'}
+            </p>
           </div>
+        ) : (
+          <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {filtered.map((r) => {
+              const d = r.donationId
+              const status = d?.status ?? r.status
+              return (
+                <li key={r._id} className="group flex flex-col rounded-2xl border border-line bg-card p-4 shadow-sm transition hover:border-primary/40 hover:shadow-md">
+                  <div className="flex items-start gap-3">
+                    {d?.image ? (
+                      <img src={d.image} alt={d.foodName} className="h-14 w-14 shrink-0 rounded-xl object-cover" />
+                    ) : (
+                      <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-light-green">
+                        <Gift className="h-6 w-6 text-primary" />
+                      </div>
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-bold text-text">{d?.foodName ?? '—'}</p>
+                      <p className="text-xs text-text-secondary">
+                        {d ? `${d.quantity} ${d.unit}` : ''}
+                        {d?.foodCategory ? ` · ${d.foodCategory}` : ''}
+                      </p>
+                    </div>
+                    <StatusBadge status={status} />
+                  </div>
+
+                  <div className="mt-3 space-y-1.5 text-xs text-text-secondary">
+                    <p className="flex items-center gap-1.5">
+                      <span className="font-semibold text-text">Donor:</span> {d?.donorId?.name ?? '—'}
+                    </p>
+                    {d?.pickupAddress && (
+                      <p className="flex items-start gap-1.5">
+                        <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-secondary" />
+                        <span className="line-clamp-1">{d.pickupAddress}</span>
+                      </p>
+                    )}
+                    <p>
+                      Accepted {r.respondedAt ? new Date(r.respondedAt).toLocaleDateString() : '—'}
+                    </p>
+                  </div>
+
+                  <div className="mt-3 flex items-center justify-between border-t border-line pt-3">
+                    <span className="text-[11px] font-semibold text-text-secondary">
+                      {d?.preparationDate ? `Prepared ${new Date(d.preparationDate).toLocaleDateString()}` : ''}
+                    </span>
+                    {d?.mapsLink && (
+                      <a
+                        href={d.mapsLink}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 rounded-full border border-primary px-3 py-1 text-[11px] font-bold text-primary transition hover:bg-light-green"
+                      >
+                        <MapPin className="h-3 w-3" /> Maps
+                      </a>
+                    )}
+                  </div>
+                </li>
+              )
+            })}
+          </ul>
         )}
       </Card>
     </DashboardLayout>

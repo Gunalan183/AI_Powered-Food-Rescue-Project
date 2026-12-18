@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { CheckCircle2, Loader2, XCircle } from 'lucide-react'
+import { CheckCircle2, Clock, Gift, Loader2, MapPin, Sparkles, XCircle } from 'lucide-react'
 import { DashboardLayout } from '../../components/layout/DashboardLayout'
 import { Card } from '../../components/common/Card'
 import { StatusBadge } from '../../components/common/StatusBadge'
@@ -56,102 +56,158 @@ export function DonationRequestsPage() {
 
   const pending = requests.filter((r) => r.status === 'pending')
   const history = requests.filter((r) => r.status !== 'pending')
+  const acceptedCount = requests.filter((r) => r.status === 'accepted').length
+  const rejectedCount = requests.filter((r) => r.status === 'rejected').length
+
+  const summary = [
+    { icon: Clock, value: String(pending.length), label: 'Pending Review', tint: 'bg-orange-100 text-orange-600' },
+    { icon: CheckCircle2, value: String(acceptedCount), label: 'Accepted', tint: 'bg-green-100 text-primary' },
+    { icon: XCircle, value: String(rejectedCount), label: 'Declined', tint: 'bg-red-100 text-red-600' },
+    { icon: Gift, value: String(available.length), label: 'Available Matches', tint: 'bg-blue-100 text-blue-600' },
+  ]
 
   const renderRow = (r: DonationRequestItem) => {
     const d = r.donationId
     return (
-      <li key={r._id} className="flex flex-col gap-3 rounded-xl border border-slate-100 p-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="min-w-0">
-          <p className="text-sm font-semibold text-text">
-            {d?.foodName ?? 'Donation'}{' '}
-            <span className="font-normal text-text-secondary">
-              · {d ? `${d.quantity} ${d.unit}` : ''}
-            </span>
-          </p>
-          <p className="mt-0.5 text-xs text-text-secondary">
-            {d?.foodCategory}
-            {d?.pickupAddress ? ` · Pickup: ${d.pickupAddress}` : ''}
-            {d?.preparationDate ? ` · Prepared ${formatDate(d.preparationDate)}` : ''}
-          </p>
-          {r.message && <p className="mt-1 text-xs italic text-text-secondary">"{r.message}"</p>}
-          <p className="mt-1 text-[11px] text-slate-400">
-            Request {new Date(r.createdAt).toLocaleDateString()}
-            {r.respondedAt ? ` · Responded ${new Date(r.respondedAt).toLocaleDateString()}` : ''}
-          </p>
-        </div>
-        <div className="flex shrink-0 items-center gap-2">
-          <StatusBadge status={STATUS_TONE[r.status] ?? r.status} />
-          {r.status === 'pending' && (
-            <>
-              <button
-                onClick={() => respond(r._id, 'accept')}
-                disabled={responding === r._id}
-                className="flex items-center gap-1 rounded-full bg-primary px-3 py-1.5 text-xs font-semibold text-white hover:bg-secondary disabled:opacity-60"
-              >
-                {responding === r._id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
-                Accept
-              </button>
-              <button
-                onClick={() => respond(r._id, 'reject')}
-                disabled={responding === r._id}
-                className="flex items-center gap-1 rounded-full border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 disabled:opacity-60"
-              >
-                <XCircle className="h-3.5 w-3.5" /> Decline
-              </button>
-            </>
+      <li key={r._id} className="flex flex-col gap-3 rounded-2xl border border-line bg-green-50 p-4 transition hover:border-primary/30 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex min-w-0 items-start gap-3.5">
+          {d?.image ? (
+            <img src={d.image} alt={d.foodName} className="h-14 w-14 shrink-0 rounded-xl object-cover" />
+          ) : (
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-light-green">
+              <Gift className="h-6 w-6 text-primary" />
+            </div>
           )}
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="text-sm font-bold text-text">{d?.foodName ?? 'Donation'}</p>
+              <StatusBadge status={STATUS_TONE[r.status] ?? r.status} />
+            </div>
+            <p className="mt-0.5 text-xs text-text-secondary">
+              {d ? `${d.quantity} ${d.unit}` : ''}
+              {d?.foodCategory ? ` · ${d.foodCategory}` : ''}
+              {d?.pickupAddress ? ` · Pickup: ${d.pickupAddress}` : ''}
+              {d?.preparationDate ? ` · Prepared ${formatDate(d.preparationDate)}` : ''}
+            </p>
+            {r.message && <p className="mt-1 text-xs italic text-text-secondary">"{r.message}"</p>}
+            <p className="mt-1.5 flex items-center gap-1 text-[11px] text-slate-400">
+              <Clock className="h-3 w-3" />
+              Request {new Date(r.createdAt).toLocaleDateString()}
+              {r.respondedAt ? ` · Responded ${new Date(r.respondedAt).toLocaleDateString()}` : ''}
+            </p>
+          </div>
         </div>
+        {r.status === 'pending' && (
+          <div className="flex shrink-0 items-center gap-2 pl-17 sm:pl-0">
+            <button
+              onClick={() => respond(r._id, 'accept')}
+              disabled={responding === r._id}
+              className="flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-secondary disabled:opacity-60"
+            >
+              {responding === r._id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
+              Accept
+            </button>
+            <button
+              onClick={() => respond(r._id, 'reject')}
+              disabled={responding === r._id}
+              className="flex items-center gap-1.5 rounded-full border border-red-200 bg-card px-4 py-2 text-xs font-bold text-red-600 transition hover:bg-red-50 disabled:opacity-60"
+            >
+              <XCircle className="h-4 w-4" /> Decline
+            </button>
+          </div>
+        )}
       </li>
     )
   }
 
   return (
-    <DashboardLayout items={ngoNav} headerTitle="Donation Requests" headerSubtitle="Donation matches awaiting your response">
+    <DashboardLayout items={ngoNav} headerTitle="Donation Requests" headerSubtitle="Review and respond to donation matches">
       {loading ? (
         <div className="flex justify-center py-12"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
       ) : (
-        <div className="space-y-4">
-          <Card title={`Pending Requests (${pending.length})`}>
+        <>
+          {/* Summary strip */}
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            {summary.map((s) => (
+              <div key={s.label} className="flex items-center gap-4 rounded-2xl border border-line bg-card p-4 shadow-sm">
+                <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${s.tint}`}>
+                  <s.icon className="h-5 w-5" />
+                </div>
+                <div>
+                  <p className="text-xl font-extrabold tracking-tight text-text">{s.value}</p>
+                  <p className="text-xs font-semibold text-text-secondary">{s.label}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Pending requests */}
+          <Card
+            title={`Pending Requests (${pending.length})`}
+            className="mt-4"
+            action={
+              <span className="flex items-center gap-1.5 text-xs font-semibold text-orange-600">
+                <Sparkles className="h-3.5 w-3.5" /> Needs your response
+              </span>
+            }
+          >
             {pending.length === 0 ? (
-              <p className="text-sm text-text-secondary">No pending donation requests.</p>
+              <div className="flex flex-col items-center py-10 text-center">
+                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-green-100">
+                  <CheckCircle2 className="h-7 w-7 text-primary" />
+                </div>
+                <p className="mt-4 text-sm font-bold text-text">All caught up</p>
+                <p className="mt-1 text-xs text-text-secondary">No donation requests are waiting for your review.</p>
+              </div>
             ) : (
               <ul className="space-y-3">{pending.map(renderRow)}</ul>
             )}
           </Card>
-          <Card title="Available Donations">
+
+          {/* Available donations */}
+          <Card title="Available Donations" className="mt-4">
             <p className="mb-3 text-xs text-text-secondary">
               Unmatched donations that fit your requirements — a donor still needs to send you a match request before you can accept.
             </p>
             {available.length === 0 ? (
-              <p className="text-sm text-text-secondary">No available donations match your profile right now.</p>
+              <p className="py-6 text-center text-sm text-text-secondary">No available donations match your profile right now.</p>
             ) : (
-              <ul className="space-y-3">
+              <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 {available.map((a) => {
                   const d = a.donation
                   const query = d.mapsLink || (d.location?.coordinates ? `${d.location.coordinates[0]},${d.location.coordinates[1]}` : '') || d.pickupAddress
                   return (
-                    <li key={d._id} className="flex flex-col gap-2 rounded-xl border border-dashed border-slate-200 p-4 sm:flex-row sm:items-center sm:justify-between">
-                      <div className="min-w-0">
-                        <p className="text-sm font-semibold text-text">
-                          {d.foodName}{' '}
-                          <span className="font-normal text-text-secondary">· {d.quantity} {d.unit}</span>
-                        </p>
-                        <p className="mt-0.5 text-xs text-text-secondary">
-                          {d.foodCategory}
-                          {d.pickupAddress ? ` · Pickup: ${d.pickupAddress}` : ''}
-                          {a.distanceKm != null ? ` · ~${a.distanceKm} km away` : ''}
-                        </p>
+                    <li key={d._id} className="flex flex-col rounded-2xl border border-dashed border-line-dark bg-background p-4 transition hover:border-primary/40">
+                      <div className="flex items-start gap-3">
+                        {d.image ? (
+                          <img src={d.image} alt={d.foodName} className="h-12 w-12 shrink-0 rounded-xl object-cover" />
+                        ) : (
+                          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-light-green">
+                            <Gift className="h-5 w-5 text-primary" />
+                          </div>
+                        )}
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm font-bold text-text">{d.foodName}</p>
+                          <p className="text-xs text-text-secondary">
+                            {d.quantity} {d.unit}{d.foodCategory ? ` · ${d.foodCategory}` : ''}
+                          </p>
+                        </div>
                       </div>
-                      <div className="flex shrink-0 items-center gap-2">
-                        <span className="rounded-full bg-light-green px-2.5 py-1 text-[11px] font-bold text-primary">
-                          {a.matchScore}% match
-                        </span>
+                      <div className="mt-3 flex items-center justify-between">
+                        <div className="flex items-center gap-1.5">
+                          <span className="rounded-full bg-primary px-2.5 py-1 text-[11px] font-extrabold text-white">{a.matchScore}% match</span>
+                          {a.distanceKm != null && (
+                            <span className="flex items-center gap-1 rounded-full bg-slate-100 px-2 py-1 text-[11px] font-semibold text-text-secondary">
+                              <MapPin className="h-3 w-3" />~{a.distanceKm} km
+                            </span>
+                          )}
+                        </div>
                         {query && (
                           <button
                             onClick={() => openGoogleMaps(query)}
-                            className="rounded-full border border-primary px-2.5 py-1 text-[11px] font-semibold text-primary hover:bg-light-green"
+                            className="inline-flex items-center gap-1 rounded-full border border-primary px-3 py-1.5 text-[11px] font-bold text-primary transition hover:bg-light-green"
                           >
-                            Maps
+                            <MapPin className="h-3 w-3" /> Maps
                           </button>
                         )}
                       </div>
@@ -161,12 +217,14 @@ export function DonationRequestsPage() {
               </ul>
             )}
           </Card>
+
+          {/* History */}
           {history.length > 0 && (
-            <Card title="History">
+            <Card title={`History (${history.length})`} className="mt-4">
               <ul className="space-y-3">{history.map(renderRow)}</ul>
             </Card>
           )}
-        </div>
+        </>
       )}
     </DashboardLayout>
   )

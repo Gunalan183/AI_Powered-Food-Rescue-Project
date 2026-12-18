@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react'
 import { Boxes, Building2, CheckCircle2, Clock, Eye, Gift, Loader2, RefreshCw, X } from 'lucide-react'
 import { DashboardLayout } from '../../components/layout/DashboardLayout'
 import { Card } from '../../components/common/Card'
-import { StatCard } from '../../components/common/StatCard'
 import { StatusBadge } from '../../components/common/StatusBadge'
 import { AssessmentResult } from '../../components/common/AssessmentResult'
 import { matchingApi, donationApi, type Donation, type FoodAssessment, type NgoMatch } from '../../services/api'
@@ -141,27 +140,59 @@ export function MyDonationsPage() {
     }
   }
 
+  const heroStats = [
+    { icon: Gift, value: String(total), label: 'Total Donations', sub: 'all time' },
+    { icon: Clock, value: String(stats.active), label: 'Active', sub: 'in progress' },
+    { icon: CheckCircle2, value: String(stats.completed), label: 'Completed', sub: 'delivered' },
+    { icon: Boxes, value: `${stats.rescuedKg} kg`, label: 'Food Rescued', sub: 'completed donations' },
+  ]
+
   return (
     <DashboardLayout items={donorNav} headerTitle="My Donations" headerSubtitle="Manage your food donations">
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatCard icon={Gift} value={String(total)} label="Total Donations" theme="green" />
-        <StatCard icon={Clock} value={String(stats.active)} label="Active" theme="blue" />
-        <StatCard icon={CheckCircle2} value={String(stats.completed)} label="Completed" theme="purple" />
-        <StatCard icon={Boxes} value={`${stats.rescuedKg} kg`} label="Food Rescued" theme="orange" />
+      {/* Hero banner */}
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary-dark via-primary to-secondary px-6 py-8 text-white shadow-xl shadow-primary/20 lg:px-8">
+        <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-lime/20 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 left-1/3 h-56 w-56 rounded-full bg-blue-400/20 blur-3xl" />
+        <div className="relative">
+          <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-bold text-lime backdrop-blur">
+            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-lime" /> Your Donations
+          </span>
+          <h2 className="mt-3 text-2xl font-extrabold tracking-tight lg:text-3xl">Every meal you rescue matters</h2>
+          <p className="mt-1.5 max-w-md text-sm text-white/70">
+            Track donations from AI assessment to doorstep delivery — and match surplus with nearby NGOs.
+          </p>
+          <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {heroStats.map((s) => (
+              <div key={s.label} className="rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-sm transition hover:bg-white/15">
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/15">
+                    <s.icon className="h-4.5 w-4.5 text-lime" />
+                  </div>
+                  <p className="text-2xl font-extrabold tracking-tight">{s.value}</p>
+                </div>
+                <p className="mt-2 text-xs font-bold uppercase tracking-wide text-white/80">{s.label}</p>
+                <p className="mt-0.5 text-[11px] text-white/55">{s.sub}</p>
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
 
       <Card className="mt-4">
-        <div className="mb-4 flex flex-col gap-3 sm:flex-row">
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search donations..."
-            className="w-full rounded-xl border border-slate-200 py-2.5 px-4 text-sm outline-none focus:border-primary sm:max-w-xs"
-          />
+        <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <div className="relative w-full lg:max-w-xs">
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search donations..."
+              className="w-full rounded-full border border-line bg-background py-2.5 pl-10 pr-4 text-sm outline-none transition focus:border-primary focus:bg-card"
+            />
+            <Gift className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-text-secondary" />
+          </div>
           <div className="flex flex-wrap gap-1.5">
             <button
               onClick={() => setStatus('')}
-              className={`rounded-full px-3 py-1.5 text-xs font-semibold ${status === '' ? 'bg-primary text-white' : 'bg-slate-100 text-text-secondary hover:bg-slate-200'}`}
+              className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${status === '' ? 'bg-primary text-white shadow-sm' : 'border border-line bg-background text-text-secondary hover:border-primary/40 hover:text-text'}`}
             >
               All
             </button>
@@ -169,7 +200,7 @@ export function MyDonationsPage() {
               <button
                 key={s.value}
                 onClick={() => setStatus(s.value)}
-                className={`rounded-full px-3 py-1.5 text-xs font-semibold ${status === s.value ? 'bg-primary text-white' : 'bg-slate-100 text-text-secondary hover:bg-slate-200'}`}
+                className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${status === s.value ? 'bg-primary text-white shadow-sm' : 'border border-line bg-background text-text-secondary hover:border-primary/40 hover:text-text'}`}
               >
                 {s.label}
               </button>
@@ -181,61 +212,83 @@ export function MyDonationsPage() {
           <div className="flex justify-center py-12"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
         ) : error ? (
           <p className="py-10 text-center text-sm text-red-500">{error}</p>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead>
-                <tr className="border-b border-slate-100 text-xs uppercase tracking-wide text-text-secondary">
-                  <th className="pb-3 pr-4 font-semibold">Donation</th>
-                  <th className="pb-3 pr-4 font-semibold">Category</th>
-                  <th className="pb-3 pr-4 font-semibold">Quantity</th>
-                  <th className="pb-3 pr-4 font-semibold">Prepared</th>
-                  <th className="pb-3 pr-4 font-semibold">Status</th>
-                  <th className="pb-3 font-semibold">Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {donations.map((d) => (
-                  <tr key={d._id} className="border-b border-slate-50 last:border-0">
-                    <td className="py-3 pr-4">
-                      <p className="font-semibold text-text">{d.foodName}</p>
-                      <p className="text-xs text-text-secondary">{d._id.slice(-6).toUpperCase()}</p>
-                    </td>
-                    <td className="py-3 pr-4 text-text-secondary">{d.foodCategory}</td>
-                    <td className="py-3 pr-4 font-medium text-text">{d.quantity} {d.unit}</td>
-                    <td className="py-3 pr-4 text-text-secondary">{formatDate(d.preparationDate)}</td>
-                    <td className="py-3 pr-4"><StatusBadge status={donationStatusLabel(d.status)} /></td>
-                    <td className="py-3">
-                      <div className="flex items-center gap-2">
-                        {d.status === 'available' && (
-                          <button
-                            onClick={() => findNGOsFor(d)}
-                            className="inline-flex items-center gap-1 rounded-lg bg-primary px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-secondary"
-                          >
-                            <Building2 className="h-3.5 w-3.5" /> Find NGO
-                          </button>
-                        )}
-                        <button
-                          onClick={() => setSelected(d)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-primary hover:bg-light-green"
-                        >
-                          <Eye className="h-3.5 w-3.5" /> View
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-                {donations.length === 0 && (
-                  <tr>
-                    <td colSpan={6} className="py-10 text-center text-sm text-text-secondary">
-                      No donations found.{' '}
-                      <a href="/add-donation" className="font-semibold text-primary">Add your first donation</a>
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
+        ) : donations.length === 0 ? (
+          <div className="flex flex-col items-center py-14 text-center">
+            <div className="flex h-16 w-16 items-center justify-center rounded-3xl bg-light-green">
+              <Gift className="h-8 w-8 text-primary" />
+            </div>
+            <p className="mt-4 text-base font-bold text-text">No donations found</p>
+            <p className="mt-1 text-sm text-text-secondary">
+              {query || status ? 'Try a different filter or search term.' : 'Share your first surplus meal with the community.'}
+            </p>
+            {!query && !status && (
+              <a
+                href="/add-donation"
+                className="mt-5 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-2.5 text-sm font-bold text-white shadow-md shadow-primary/25 transition hover:bg-secondary"
+              >
+                <Gift className="h-4 w-4" /> Add Donation
+              </a>
+            )}
           </div>
+        ) : (
+          <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {donations.map((d) => (
+              <li key={d._id} className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-card shadow-sm transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg">
+                {/* Image / placeholder header */}
+                {d.image ? (
+                  <div className="relative h-36 w-full overflow-hidden">
+                    <img src={d.image} alt={d.foodName} className="h-full w-full object-cover transition duration-300 group-hover:scale-105" />
+                    <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/40 to-transparent" />
+                    <span className="absolute bottom-2.5 left-3 rounded-full bg-black/50 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur">
+                      {d._id.slice(-6).toUpperCase()}
+                    </span>
+                  </div>
+                ) : (
+                  <div className="flex h-28 w-full items-center justify-center bg-gradient-to-br from-light-green to-beige">
+                    <Gift className="h-10 w-10 text-primary/60" />
+                  </div>
+                )}
+
+                <div className="flex flex-1 flex-col p-4">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-bold text-text">{d.foodName}</p>
+                      <p className="text-xs text-text-secondary">{d.foodCategory}</p>
+                    </div>
+                    <StatusBadge status={donationStatusLabel(d.status)} />
+                  </div>
+
+                  <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
+                    <div className="rounded-lg bg-background px-2.5 py-1.5">
+                      <p className="text-[10px] font-bold uppercase tracking-wide text-text-secondary">Quantity</p>
+                      <p className="font-bold text-text">{d.quantity} {d.unit}</p>
+                    </div>
+                    <div className="rounded-lg bg-background px-2.5 py-1.5">
+                      <p className="text-[10px] font-bold uppercase tracking-wide text-text-secondary">Prepared</p>
+                      <p className="font-bold text-text">{formatDate(d.preparationDate)}</p>
+                    </div>
+                  </div>
+
+                  <div className="mt-auto flex items-center gap-2 pt-4">
+                    {d.status === 'available' && (
+                      <button
+                        onClick={() => findNGOsFor(d)}
+                        className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-primary px-3 py-2 text-xs font-bold text-white transition hover:bg-secondary"
+                      >
+                        <Building2 className="h-3.5 w-3.5" /> Find NGO
+                      </button>
+                    )}
+                    <button
+                      onClick={() => setSelected(d)}
+                      className={`inline-flex items-center justify-center gap-1.5 rounded-full border border-line-dark px-3 py-2 text-xs font-bold text-primary transition hover:bg-light-green ${d.status === 'available' ? '' : 'flex-1'}`}
+                    >
+                      <Eye className="h-3.5 w-3.5" /> View
+                    </button>
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
         )}
       </Card>
 
