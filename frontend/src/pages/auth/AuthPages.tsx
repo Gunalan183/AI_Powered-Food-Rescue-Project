@@ -92,9 +92,6 @@ export function LoginPage() {
           <Link to="/register" className="font-semibold text-primary">Register</Link>
         </p>
       </form>
-      <div className="mt-4 rounded-xl bg-slate-50 p-3 text-center text-[11px] text-text-secondary">
-        Demo accounts: donor@ · ngo@ · volunteer@ · admin@foodrescue.org — password: DevOnly@12345
-      </div>
     </AuthShell>
   )
 }
